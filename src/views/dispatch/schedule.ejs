@@ -1,0 +1,40 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <h1>Lịch nguồn lực</h1>
+  <div class="sub">Lịch đang giữ và đang sử dụng, dùng chung cho vận tải và thuê xe</div>
+</div>
+
+<div class="panel panel-tight">
+  <table>
+    <thead>
+      <tr><th>Xe</th><th>Tài xế</th><th>Bắt đầu</th><th>Kết thúc</th><th>Loại</th><th>Mã nguồn</th><th>Trạng thái</th></tr>
+    </thead>
+    <tbody>
+      <% for (const b of bookings) { %>
+        <tr>
+          <td class="mono"><%= b.plate %></td>
+          <td class="small"><%= b.driver_name || '—' %></td>
+          <td class="small nowrap"><%= helpers.fmtDateTime(b.start_at) %></td>
+          <td class="small nowrap"><%= helpers.fmtDateTime(b.end_at) %></td>
+          <td class="small"><%= b.source_type === 'TRANSPORT' ? 'Van tai' : 'Thue xe' %></td>
+          <td class="small">
+            <% if (b.source_type === 'TRANSPORT') { %>
+              <a href="/app/dispatch/trips/<%= b.source_id %>">#<%= b.source_id %></a>
+            <% } else { %>
+              <a href="/app/dispatch/rentals/<%= b.source_id %>">#<%= b.source_id %></a>
+            <% } %>
+          </td>
+          <td><span class="badge badge-<%= helpers.statusTone(b.status) %>"><%= helpers.statusLabel(b.status) %></span></td>
+        </tr>
+      <% } %>
+      <% if (bookings.length === 0) { %>
+        <tr><td colspan="7" class="muted">Không có lịch nào đang hoạt động.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<p class="small muted">Booking đang sử dụng thực tế (IN_USE) chặn mọi lịch bắt đầu sau nó, dù giờ kết thúc dự kiến đã qua.</p>
+
+<%- include('../partials/int-foot') %>

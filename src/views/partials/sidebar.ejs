@@ -1,0 +1,57 @@
+<% if (typeof permissions !== 'undefined' && permissions.length) { %>
+<aside class="sidebar">
+  <div class="side-group">
+    <a href="/app" class="side-item <%= currentPath === '/app' ? 'active' : '' %>">Tổng quan</a>
+  </div>
+
+  <% if (permissions.includes('request.read')) { %>
+  <div class="side-group">
+    <div class="side-title">Kinh doanh</div>
+    <a href="/app/sales/requests" class="side-item">Yêu cầu</a>
+    <a href="/app/sales/customers" class="side-item">Khách hàng</a>
+    <a href="/app/sales/orders" class="side-item">Đơn dịch vụ</a>
+  </div>
+  <% } %>
+
+  <% if (permissions.includes('trip.read') || permissions.includes('vehicle.read')) { %>
+  <div class="side-group">
+    <div class="side-title">Điều phối</div>
+    <a href="/app/dispatch/trips" class="side-item">Chuyến vận tải</a>
+    <a href="/app/dispatch/rentals" class="side-item">Đơn thuê xe</a>
+    <a href="/app/dispatch/vehicles" class="side-item">Xe và tài xế</a>
+    <a href="/app/dispatch/schedule" class="side-item">Lịch nguồn lực</a>
+  </div>
+  <% } %>
+
+  <% if (permissions.includes('lot.read')) { %>
+  <div class="side-group">
+    <div class="side-title">Kho</div>
+    <a href="/app/warehouse/lots" class="side-item">Lô hàng</a>
+  </div>
+  <% } %>
+
+  <% if (permissions.includes('receivable.read')) { %>
+  <div class="side-group">
+    <div class="side-title">Tài chính</div>
+    <a href="/app/finance" class="side-item">Công nợ</a>
+  </div>
+  <% } %>
+
+  <% if (permissions.includes('user.manage') || permissions.includes('catalog.manage') || permissions.includes('audit.read') || permissions.includes('content.manage')) { %>
+  <div class="side-group">
+    <div class="side-title">Quản trị</div>
+    <% if (permissions.includes('user.manage')) { %><a href="/app/admin/users" class="side-item">Tài khoản</a><% } %>
+    <% if (permissions.includes('catalog.manage')) { %><a href="/app/admin/catalog" class="side-item">Danh mục dùng chung</a><% } %>
+    <% if (permissions.includes('audit.read')) { %><a href="/app/admin/audit" class="side-item">Lịch sử thao tác</a><% } %>
+    <% if (permissions.includes('content.manage')) { %><a href="/app/admin/content" class="side-item">Nội dung website</a><% } %>
+  </div>
+  <% } %>
+
+  <% if (permissions.includes('ai.oka.use')) { %>
+  <div class="side-group">
+    <div class="side-title">Hỗ trợ AI</div>
+    <a href="/app/assistant" class="side-item">Trợ lý tri thức</a>
+  </div>
+  <% } %>
+</aside>
+<% } %>

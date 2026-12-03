@@ -1,0 +1,99 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <h1>Đội xe và tài xế</h1>
+</div>
+
+<div class="grid grid-2">
+  <div class="panel">
+    <h2>Xe</h2>
+    <table>
+      <thead><tr><th>Biển số</th><th>Loại</th><th class="num">Tải trọng</th><th>Trạng thái</th><th></th></tr></thead>
+      <tbody>
+        <% for (const v of vehicles) { %>
+          <tr>
+            <td class="mono"><%= v.plate %></td>
+            <td class="small"><%= v.type %></td>
+            <td class="num"><%= helpers.num(v.capacity_kg) %> kg</td>
+            <td><span class="badge badge-<%= helpers.statusTone(v.status) %>"><%= helpers.statusLabel(v.status) %></span></td>
+            <td>
+              <% if (permissions.includes('vehicle.write')) { %>
+                <form method="post" action="/app/dispatch/vehicles/<%= v.id %>/status" class="inline-form">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <select name="status" style="font-size:12px">
+                    <option value="ACTIVE" <%= v.status === 'ACTIVE' ? 'selected' : '' %>>Hoạt động</option>
+                    <option value="MAINTENANCE" <%= v.status === 'MAINTENANCE' ? 'selected' : '' %>>Bảo dưỡng</option>
+                    <option value="INACTIVE" <%= v.status === 'INACTIVE' ? 'selected' : '' %>>Ngừng</option>
+                  </select>
+                  <input name="reason" type="text" placeholder="Lý do" style="width:100px;font-size:12px">
+                  <button class="btn btn-sm btn-ghost" type="submit">Lưu</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+
+    <%- include('../partials/pager') %>
+
+    <% if (permissions.includes('vehicle.write')) { %>
+      <details style="margin-top:14px">
+        <summary>+ Thêm xe</summary>
+        <form method="post" action="/app/dispatch/vehicles" class="grid grid-2">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="field"><label class="req">Biển số</label><input name="plate" type="text" required maxlength="40"></div>
+          <div class="field"><label class="req">Loại xe</label><input name="type" type="text" required maxlength="100"></div>
+          <div class="field"><label class="req">Tải trọng (kg)</label><input name="capacity_kg" type="number" min="1" step="1" required></div>
+          <div class="field"><label>Mô tả</label><input name="description" type="text" maxlength="500"></div>
+          <div class="field" style="align-self:end"><button class="btn btn-sm" type="submit">Thêm xe</button></div>
+        </form>
+      </details>
+    <% } %>
+  </div>
+
+  <div class="panel">
+    <h2>Tài xế</h2>
+    <table>
+      <thead><tr><th>Mã</th><th>Tên</th><th>Điện thoại</th><th>Trạng thái</th><th></th></tr></thead>
+      <tbody>
+        <% for (const d of drivers) { %>
+          <tr>
+            <td class="mono"><%= d.code %></td>
+            <td><%= d.name %></td>
+            <td class="small"><%= d.phone %></td>
+            <td><span class="badge badge-<%= helpers.statusTone(d.status) %>"><%= helpers.statusLabel(d.status) %></span></td>
+            <td>
+              <% if (permissions.includes('driver.write')) { %>
+                <form method="post" action="/app/dispatch/drivers/<%= d.id %>/status" class="inline-form">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <select name="status" style="font-size:12px">
+                    <option value="ACTIVE" <%= d.status === 'ACTIVE' ? 'selected' : '' %>>Hoạt động</option>
+                    <option value="INACTIVE" <%= d.status === 'INACTIVE' ? 'selected' : '' %>>Ngừng</option>
+                  </select>
+                  <input name="reason" type="text" placeholder="Lý do" style="width:100px;font-size:12px">
+                  <button class="btn btn-sm btn-ghost" type="submit">Lưu</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+
+    <% if (permissions.includes('driver.write')) { %>
+      <details style="margin-top:14px">
+        <summary>+ Thêm tài xế</summary>
+        <form method="post" action="/app/dispatch/drivers" class="grid grid-2">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="field"><label class="req">Mã tài xế</label><input name="code" type="text" required maxlength="40"></div>
+          <div class="field"><label class="req">Tên</label><input name="name" type="text" required maxlength="200"></div>
+          <div class="field"><label class="req">Điện thoại</label><input name="phone" type="text" required maxlength="40"></div>
+          <div class="field" style="align-self:end"><button class="btn btn-sm" type="submit">Thêm tài xế</button></div>
+        </form>
+      </details>
+    <% } %>
+  </div>
+</div>
+
+<%- include('../partials/int-foot') %>

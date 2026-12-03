@@ -1,0 +1,220 @@
+{
+  "createdAt": "2026-12-03T04:04:14.716375+00:00",
+  "runRoot": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000",
+  "workRoot": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work",
+  "scope": "Foundation suites only; không browser/HTTP thủ công, không sửa sản phẩm.",
+  "commands": [
+    {
+      "suite": "npm-test",
+      "command": "npm test",
+      "cwd": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationSeconds": 66.392,
+      "stdout": "logs\\npm-test.stdout.log",
+      "stderr": "logs\\npm-test.stderr.log",
+      "dataDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\npm-test\\data",
+      "dbFile": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\npm-test\\data\\app.db",
+      "tempDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\npm-test\\tmp",
+      "aiEnabled": false,
+      "counts": {
+        "total": 55,
+        "pass": 53,
+        "fail": 2,
+        "error": 0,
+        "complete": true
+      },
+      "commandMetadata": "logs/npm-test.command.json"
+    },
+    {
+      "suite": "python-test",
+      "command": "npm run test:py",
+      "cwd": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationSeconds": 1.315,
+      "stdout": "logs\\python-test.stdout.log",
+      "stderr": "logs\\python-test.stderr.log",
+      "dataDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\python-test\\data",
+      "dbFile": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\python-test\\data\\app.db",
+      "tempDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\python-test\\tmp",
+      "aiEnabled": false,
+      "counts": {
+        "total": 4,
+        "pass": 0,
+        "fail": 2,
+        "error": 2,
+        "complete": true
+      },
+      "commandMetadata": "logs/python-test.command.json"
+    },
+    {
+      "suite": "frontend-typecheck",
+      "command": "npm --prefix frontend run typecheck",
+      "cwd": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSeconds": 4.834,
+      "stdout": "logs\\frontend-typecheck.stdout.log",
+      "stderr": "logs\\frontend-typecheck.stderr.log",
+      "dataDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\frontend-typecheck\\data",
+      "dbFile": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\frontend-typecheck\\data\\app.db",
+      "tempDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\frontend-typecheck\\tmp",
+      "aiEnabled": false,
+      "counts": {
+        "testCaseCount": null,
+        "complete": true
+      },
+      "commandMetadata": "logs/frontend-typecheck.command.json"
+    },
+    {
+      "suite": "frontend-build",
+      "command": "npm --prefix frontend run build -- --configLoader runner",
+      "cwd": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSeconds": 10.693,
+      "stdout": "logs\\frontend-build.stdout.log",
+      "stderr": "logs\\frontend-build.stderr.log",
+      "dataDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\frontend-build\\data",
+      "dbFile": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\frontend-build\\data\\app.db",
+      "tempDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\frontend-build\\tmp",
+      "aiEnabled": false,
+      "counts": {
+        "testCaseCount": null,
+        "complete": true,
+        "modulesTransformed": 1616
+      },
+      "commandMetadata": "logs/frontend-build.command.json"
+    },
+    {
+      "suite": "qa-probe",
+      "command": "node --experimental-sqlite scripts/qa-probe.js",
+      "cwd": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work",
+      "exitCode": 0,
+      "timedOut": false,
+      "durationSeconds": 4.947,
+      "stdout": "logs\\qa-probe.stdout.log",
+      "stderr": "logs\\qa-probe.stderr.log",
+      "dataDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\qa-probe\\data",
+      "dbFile": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\qa-probe\\data\\app.db",
+      "tempDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\qa-probe\\tmp",
+      "aiEnabled": false,
+      "counts": {
+        "total": 29,
+        "pass": 29,
+        "fail": 0,
+        "knownGap": 0,
+        "complete": true
+      },
+      "commandMetadata": "logs/qa-probe.command.json"
+    },
+    {
+      "suite": "name-norm",
+      "command": "node --experimental-sqlite scripts/test-name-norm.js",
+      "cwd": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work",
+      "exitCode": 1,
+      "timedOut": false,
+      "durationSeconds": 0.471,
+      "stdout": "logs\\name-norm.stdout.log",
+      "stderr": "logs\\name-norm.stderr.log",
+      "dataDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\name-norm\\data",
+      "dbFile": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\name-norm\\data\\app.db",
+      "tempDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\name-norm\\tmp",
+      "aiEnabled": false,
+      "counts": {
+        "plannedChecksFromSource": 14,
+        "completedChecks": 4,
+        "pass": 4,
+        "fail": 0,
+        "aborted": true,
+        "unreachedChecks": 10,
+        "complete": false
+      },
+      "commandMetadata": "logs/name-norm.command.json"
+    }
+  ],
+  "issues": [
+    {
+      "id": "AI-OFFLINE-01",
+      "classification": "test_environment_configuration",
+      "message": "AI_ENABLED=0 đi vào nhánh disabled, không phải nhánh Python unreachable; test đòi unavailable=true nhận undefined.",
+      "evidence": [
+        "work/tests/ai_stage2.js:127-150",
+        "work/src/ai/python-client.js:128-171",
+        "logs/npm-test.stdout.log"
+      ]
+    },
+    {
+      "id": "AI-PY-01",
+      "classification": "test_environment_configuration",
+      "message": "Test bật AI_PYTHON_ENABLED=1 nhưng AI_ENABLED=0 vẫn giữ; response disabled không có service_classification.value. Chưa xác nhận đường AI-enabled.",
+      "evidence": [
+        "work/tests/ai_stage2.js:154-278",
+        "work/src/ai/python-client.js:128-146",
+        "logs/npm-test.stdout.log"
+      ]
+    },
+    {
+      "id": "PYTHON-AI-4",
+      "classification": "test_environment_configuration",
+      "message": "4 unittest giả định AI bật: 2 assertion failures (DISABLED thay vì AWAITING_SAL_APPROVAL; insufficient_evidence=True) và 2 errors (thiếu raw_text/use_case). Phù hợp nhánh kill switch đã đọc, không kết luận lỗi suy luận sản phẩm.",
+      "evidence": [
+        "work/ai_service/sri.py:716-727",
+        "work/ai_service/oka.py:304-326",
+        "work/ai_service/waa.py:150-166",
+        "logs/python-test.stderr.log"
+      ]
+    },
+    {
+      "id": "NAME-NORM-FIXTURE",
+      "classification": "test_fixture_precondition",
+      "message": "Script giả định users.id=1 nhưng DB riêng mới không có user; createCustomer ghi audit vi phạm FK. 4 check text đã PASS; các check còn lại chưa chạy. Ngoài ra script giả định khách hàng Minh Phat có sẵn. Không seed/sửa để che kết quả.",
+      "evidence": [
+        "work/scripts/test-name-norm.js:21",
+        "work/scripts/test-name-norm.js:36",
+        "work/scripts/test-name-norm.js:79-80",
+        "work/src/lib/audit.js:28",
+        "logs/name-norm.stderr.log"
+      ]
+    },
+    {
+      "id": "FRONTEND-BUNDLE-SIZE",
+      "classification": "product_build_warning_not_failure",
+      "message": "Build thành công, JS 1404.39 kB (gzip 261.61 kB), cảnh báo chunk >500 kB; cần cân nhắc tách bundle, chưa đo hiệu năng browser.",
+      "evidence": [
+        "logs/frontend-build.stdout.log",
+        "logs/frontend-build.stderr.log"
+      ]
+    }
+  ],
+  "summary": {
+    "commandsExecuted": 6,
+    "exitZero": 3,
+    "exitNonzero": 3,
+    "timeouts": 0,
+    "completedSuiteCases": {
+      "total": 88,
+      "pass": 82,
+      "assertionFailures": 4,
+      "errors": 2
+    },
+    "additionalPartialNameNormChecksPassed": 4,
+    "confirmedProductDefectsFromTheseFailures": 0
+  },
+  "evidenceReports": [
+    "work/reports/test-results.json",
+    "work/reports/test-results.csv",
+    "work/reports/qa-probe-results.json",
+    "logs/foundation-preflight.md",
+    "logs/foundation-process-check.json"
+  ],
+  "limitations": [
+    "AI-enabled behavior chưa kiểm chứng do yêu cầu disabled; không đổi failures thành PASS/skip.",
+    "Name-norm không hoàn tất do thiếu fixture; không dùng dữ liệu gốc.",
+    "Không packet capture; không có lời gọi remote trong đường code đã chạy theo kill switch/URL trống và npm offline.",
+    "Kiểm tra process chỉ phủ command line chứa run path, không quét giết process agent khác.",
+    "Không chạy scripts/test-agent-az.js."
+  ],
+  "productSourceModified": false
+}

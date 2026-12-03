@@ -1,0 +1,14 @@
+{
+  "suite": "frontend-build",
+  "command": "npm --prefix frontend run build -- --configLoader runner",
+  "cwd": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work",
+  "exitCode": 0,
+  "timedOut": false,
+  "durationSeconds": 10.693,
+  "stdout": "logs\\frontend-build.stdout.log",
+  "stderr": "logs\\frontend-build.stderr.log",
+  "dataDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\frontend-build\\data",
+  "dbFile": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\frontend-build\\data\\app.db",
+  "tempDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\frontend-build\\tmp",
+  "aiEnabled": false
+}

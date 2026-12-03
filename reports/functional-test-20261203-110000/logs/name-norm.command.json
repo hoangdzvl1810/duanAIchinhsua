@@ -1,0 +1,14 @@
+{
+  "suite": "name-norm",
+  "command": "node --experimental-sqlite scripts/test-name-norm.js",
+  "cwd": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work",
+  "exitCode": 1,
+  "timedOut": false,
+  "durationSeconds": 0.471,
+  "stdout": "logs\\name-norm.stdout.log",
+  "stderr": "logs\\name-norm.stderr.log",
+  "dataDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\name-norm\\data",
+  "dbFile": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\name-norm\\data\\app.db",
+  "tempDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\name-norm\\tmp",
+  "aiEnabled": false
+}

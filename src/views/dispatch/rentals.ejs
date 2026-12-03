@@ -1,0 +1,51 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <div>
+    <h1>Đơn thuê xe</h1>
+    <div class="sub">Một đơn thuê có một xe và một khoảng thời gian đặt trước</div>
+  </div>
+</div>
+
+<form method="get" class="filters">
+  <div class="field">
+    <label for="status">Trạng thái</label>
+    <select id="status" name="status">
+      <option value="">Tất cả</option>
+      <% for (const s of ['UNASSIGNED','RESERVED','HANDED_OVER','RETURNED','COMPLETED','CANCELLED']) { %>
+        <option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= helpers.statusLabel(s) %></option>
+      <% } %>
+    </select>
+  </div>
+  <button class="btn btn-ghost" type="submit">Lọc</button>
+</form>
+
+<div class="panel panel-tight">
+  <table>
+    <thead>
+      <tr><th>Đơn</th><th>Khách hàng</th><th>Xe</th><th>Kỳ thuê</th><th>Trạng thái</th><th class="num">Trả muộn</th></tr>
+    </thead>
+    <tbody>
+      <% for (const r of rentals) { %>
+        <tr>
+          <td class="mono"><a href="/app/dispatch/rentals/<%= r.id %>"><%= r.order_code %></a></td>
+          <td class="small"><%= r.customer_name %></td>
+          <td class="small"><%= r.plate || '—' %></td>
+          <td class="small nowrap"><%= helpers.fmtDateTime(r.period_start) %> → <%= helpers.fmtDateTime(r.period_end) %></td>
+          <td>
+            <span class="badge badge-<%= helpers.statusTone(r.status) %>"><%= helpers.statusLabel(r.status) %></span>
+            <% if (r.overdue) { %><span class="badge badge-bad">Quá hạn trả</span><% } %>
+          </td>
+          <td class="num small"><%= r.late_hours > 0 ? r.late_hours.toFixed(1) + ' gio' : '—' %></td>
+        </tr>
+      <% } %>
+      <% if (rentals.length === 0) { %>
+        <tr><td colspan="6" class="muted">Không có đơn thuê nào.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/pager') %>
+
+<%- include('../partials/int-foot') %>

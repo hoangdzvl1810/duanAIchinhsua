@@ -1,0 +1,107 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <div>
+    <h1>Công nợ</h1>
+    <div class="sub">Khoản phải thu theo từng đơn; không thay thế phần mềm kế toán</div>
+  </div>
+  <% if (permissions.includes('report.export')) { %>
+    <a class="btn btn-ghost" href="/app/admin/export?kind=receivables">Xuất CSV</a>
+  <% } %>
+</div>
+
+<div class="grid grid-4">
+  <div class="stat">
+    <div class="label">Số đơn</div>
+    <div class="value"><%= summary.count %></div>
+  </div>
+  <div class="stat">
+    <div class="label">Tổng phải thu</div>
+    <div class="value"><%= helpers.formatVnd(summary.total_due) %></div>
+  </div>
+  <div class="stat">
+    <div class="label">Đã thu</div>
+    <div class="value"><%= helpers.formatVnd(summary.total_collected) %></div>
+  </div>
+  <div class="stat">
+    <div class="label">Còn phải thu</div>
+    <div class="value"><%= helpers.formatVnd(summary.total_outstanding) %></div>
+    <div class="small <%= summary.overdue_count > 0 ? 'bad' : 'muted' %>"><%= summary.overdue_count %> đơn quá hạn</div>
+  </div>
+</div>
+
+<form method="get" class="filters" style="margin-top:16px">
+  <div class="field">
+    <label for="code">Mã đơn</label>
+    <input id="code" name="code" type="text" value="<%= filters.code || '' %>">
+  </div>
+  <div class="field">
+    <label for="customer_id">Khách hàng</label>
+    <select id="customer_id" name="customer_id">
+      <option value="">Tất cả</option>
+      <% for (const c of customers) { %>
+        <option value="<%= c.id %>" <%= filters.customerId === c.id ? 'selected' : '' %>><%= c.name %></option>
+      <% } %>
+    </select>
+  </div>
+  <div class="field">
+    <label for="service">Dịch vụ</label>
+    <select id="service" name="service">
+      <option value="">Tất cả</option>
+      <% for (const s of ['TRANSPORT','RENTAL','WAREHOUSE']) { %>
+        <option value="<%= s %>" <%= filters.serviceType === s ? 'selected' : '' %>><%= helpers.serviceLabel(s) %></option>
+      <% } %>
+    </select>
+  </div>
+  <div class="field">
+    <label for="payment_status">Thanh toán</label>
+    <select id="payment_status" name="payment_status">
+      <option value="">Tất cả</option>
+      <% for (const s of ['UNPAID','PARTIALLY_PAID','PAID']) { %>
+        <option value="<%= s %>" <%= filters.paymentStatus === s ? 'selected' : '' %>><%= helpers.statusLabel(s) %></option>
+      <% } %>
+    </select>
+  </div>
+  <div class="field">
+    <label for="overdue">Quá hạn</label>
+    <select id="overdue" name="overdue">
+      <option value="">Tất cả</option>
+      <option value="1" <%= filters.overdue ? 'selected' : '' %>>Chỉ đơn quá hạn</option>
+    </select>
+  </div>
+  <button class="btn btn-ghost" type="submit">Lọc</button>
+</form>
+
+<div class="panel panel-tight">
+  <table>
+    <thead>
+      <tr><th>Mã đơn</th><th>Khách hàng</th><th>Dịch vụ</th><th>Đến hạn</th><th class="num">Phải thu</th><th class="num">Đã thu</th><th class="num">Còn lại</th><th>Trạng thái</th></tr>
+    </thead>
+    <tbody>
+      <% for (const r of rows) { %>
+        <tr>
+          <td class="mono"><a href="/app/finance/orders/<%= r.id %>"><%= r.code %></a></td>
+          <td class="small"><%= r.customer_name %></td>
+          <td class="small"><%= helpers.serviceLabel(r.service_type) %></td>
+          <td class="small nowrap"><%= helpers.fmtDate(r.due_date) %></td>
+          <td class="num"><%= helpers.formatVnd(r.total_due) %></td>
+          <td class="num"><%= helpers.formatVnd(r.total_collected) %></td>
+          <td class="num"><%= helpers.formatVnd(r.outstanding) %></td>
+          <td>
+            <span class="badge badge-<%= helpers.statusTone(r.payment_status) %>"><%= helpers.statusLabel(r.payment_status) %></span>
+            <% if (r.overdue) { %><span class="badge badge-bad">Quá hạn</span><% } %>
+          </td>
+        </tr>
+      <% } %>
+      <% if (rows.length === 0) { %>
+        <tr><td colspan="8" class="muted">Không có đơn nào khớp bộ lọc.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/pager') %>
+
+<p class="small muted">Đúng ngày đến hạn chưa tính là quá hạn. Tổng hợp tính trên cùng tập đơn theo bộ lọc; không tính đơn đã hủy.</p>
+
+<%- include('../partials/int-foot') %>

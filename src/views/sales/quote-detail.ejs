@@ -1,0 +1,97 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <div>
+    <h1>Báo giá <span class="mono"><%= quote.code %></span></h1>
+    <div class="sub">
+      Phiên bản v<%= quote.version %> ·
+      <span class="badge badge-<%= helpers.statusTone(quote.effective_status) %>"><%= helpers.statusLabel(quote.effective_status) %></span>
+      · Yêu cầu <a class="mono" href="/app/sales/requests/<%= request.id %>"><%= request.code %></a>
+    </div>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-ghost" href="/app/sales/quotes/<%= quote.id %>/print" target="_blank">In báo giá</a>
+    <a class="btn btn-ghost" href="/app/sales/quotes/<%= quote.id %>/pdf">Tải PDF</a>
+    <% if (quote.status === 'DRAFT' && permissions.includes('quote.write')) { %>
+      <a class="btn btn-ghost" href="/app/sales/quotes/<%= quote.id %>/edit">Sửa</a>
+    <% } %>
+    <% if (quote.status === 'DRAFT' && permissions.includes('quote.send')) { %>
+      <form method="post" action="/app/sales/quotes/<%= quote.id %>/send" class="inline">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="btn" type="submit">Phát hành</button>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<div class="panel">
+  <table>
+    <thead><tr><th>#</th><th>Mô tả</th><th class="num">Số lượng</th><th class="num">Đơn giá</th><th class="num">Thành tiền</th></tr></thead>
+    <tbody>
+      <% for (const l of quote.lines) { %>
+        <tr>
+          <td class="muted"><%= l.line_no %></td>
+          <td><%= l.description %></td>
+          <td class="num"><%= helpers.qty(l.qty_milli) %></td>
+          <td class="num"><%= helpers.formatVnd(l.unit_price) %></td>
+          <td class="num"><%= helpers.formatVnd(l.amount) %></td>
+        </tr>
+      <% } %>
+    </tbody>
+    <tfoot>
+      <tr><th colspan="4" class="right">Tổng cộng</th><th class="num"><%= helpers.formatVnd(quote.total_amount) %></th></tr>
+    </tfoot>
+  </table>
+  <p class="small muted" style="margin-top:10px">Hiệu lực đến <%= helpers.fmtDateTime(quote.valid_until) %>. Chưa bao gồm thuế.</p>
+  <% if (quote.terms) { %><p class="small"><strong>Điều kiện:</strong> <%= quote.terms %></p><% } %>
+</div>
+
+<% if (quote.status === 'SENT' && permissions.includes('quote.accept')) { %>
+<div class="panel">
+  <h3>Xác nhận khách chấp thuận và tạo đơn</h3>
+  <p class="small muted">Chỉ bản SENT còn hiệu lực mới được chấp thuận. Thao tác này tạo đúng một đơn CONFIRMED.</p>
+  <form method="post" action="/app/sales/quotes/<%= quote.id %>/accept" class="grid grid-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field">
+      <label class="req" for="evidence">Bằng chứng chấp thuận</label>
+      <input id="evidence" name="evidence" type="text" required maxlength="2000" placeholder="VD: email xác nhận ngày 20/11, hợp đồng ký số">
+    </div>
+    <div class="field">
+      <label class="req" for="due_date">Ngày đến hạn thanh toán</label>
+      <input id="due_date" name="due_date" type="date" required>
+    </div>
+    <div class="field">
+      <label class="req" for="committed_start">Bắt đầu cam kết</label>
+      <input id="committed_start" name="committed_start" type="datetime-local" required>
+    </div>
+    <div class="field">
+      <label class="req" for="committed_end">Kết thúc cam kết</label>
+      <input id="committed_end" name="committed_end" type="datetime-local" required>
+    </div>
+    <div class="field" style="align-self:end">
+      <button class="btn btn-ok" type="submit">Chấp thuận và tạo đơn</button>
+    </div>
+  </form>
+
+  <details style="margin-top:12px">
+    <summary>Ghi nhận khach tu choi</summary>
+    <form method="post" action="/app/sales/quotes/<%= quote.id %>/reject">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field">
+        <label class="req" for="reason">Lý do từ chối</label>
+        <input id="reason" name="reason" type="text" required maxlength="2000">
+      </div>
+      <button class="btn btn-ghost btn-sm" type="submit">Ghi nhận từ chối</button>
+    </form>
+  </details>
+</div>
+<% } %>
+
+<% if (order) { %>
+<div class="panel">
+  <h3>Đơn da tao</h3>
+  <p><a class="mono" href="/app/sales/orders/<%= order.id %>"><%= order.code %></a></p>
+</div>
+<% } %>
+
+<%- include('../partials/int-foot') %>

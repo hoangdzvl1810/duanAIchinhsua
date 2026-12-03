@@ -1,0 +1,74 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <div>
+    <h1><%= customer.name %></h1>
+    <div class="sub mono"><%= customer.code %> · <span class="badge badge-<%= helpers.statusTone(customer.status) %>"><%= helpers.statusLabel(customer.status) %></span></div>
+  </div>
+  <div class="btn-row">
+    <% if (permissions.includes('customer.write')) { %>
+      <a class="btn btn-ghost" href="/app/sales/customers/<%= customer.id %>/edit">Sửa</a>
+      <% if (customer.status === 'ACTIVE') { %>
+        <form method="post" action="/app/sales/customers/<%= customer.id %>/deactivate" class="inline" data-confirm="Ngừng hoạt động hồ sơ nay? Lịch su van duoc giu nguyen.">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-ghost" type="submit">Ngừng hoạt động</button>
+        </form>
+      <% } %>
+    <% } %>
+  </div>
+</div>
+
+<div class="panel">
+  <dl class="kv">
+    <dt>Loại</dt><dd><%= customer.type === 'BUSINESS' ? 'Doanh nghiệp' : 'Cá nhân' %></dd>
+    <dt>Người liên hệ</dt><dd><%= customer.contact_name %></dd>
+    <dt>Điện thoại</dt><dd><%= customer.phone %></dd>
+    <dt>Email</dt><dd><%= customer.email || '—' %></dd>
+    <dt>Địa chỉ</dt><dd><%= customer.address || '—' %></dd>
+    <dt>Ngày tạo</dt><dd><%= helpers.fmtDateTime(customer.created_at) %></dd>
+  </dl>
+</div>
+
+<div class="panel">
+  <h2>Yêu cầu dịch vụ</h2>
+  <% if (requests.length === 0) { %>
+    <p class="muted small">Chưa có yêu cầu nào.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>Mã</th><th>Dịch vụ</th><th>Trạng thái</th><th>Thời điểm</th></tr></thead>
+      <tbody>
+        <% for (const r of requests) { %>
+          <tr>
+            <td class="mono"><a href="/app/sales/requests/<%= r.id %>"><%= r.code %></a></td>
+            <td><%= helpers.serviceLabel(r.service_type) %></td>
+            <td><span class="badge badge-<%= helpers.statusTone(r.status) %>"><%= helpers.statusLabel(r.status) %></span></td>
+            <td class="small"><%= helpers.fmtDateTime(r.created_at) %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<div class="panel">
+  <h2>Đơn dịch vụ</h2>
+  <% if (orders.length === 0) { %>
+    <p class="muted small">Chưa có đơn nào.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>Mã đơn</th><th>Dịch vụ</th><th>Trạng thái</th><th>Ngày đến hạn</th></tr></thead>
+      <tbody>
+        <% for (const o of orders) { %>
+          <tr>
+            <td class="mono"><a href="/app/sales/orders/<%= o.id %>"><%= o.code %></a></td>
+            <td><%= helpers.serviceLabel(o.service_type) %></td>
+            <td><span class="badge badge-<%= helpers.statusTone(o.status) %>"><%= helpers.statusLabel(o.status) %></span></td>
+            <td class="small"><%= helpers.fmtDate(o.due_date) %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<%- include('../partials/int-foot') %>

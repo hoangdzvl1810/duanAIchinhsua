@@ -1,0 +1,172 @@
+</main>
+
+<%
+  const curFoot = typeof currentPath !== 'undefined' ? currentPath : '';
+  const showProof = !curFoot.startsWith('/auth') && typeof ref === 'undefined';
+%>
+<% if (showProof) { %>
+<!-- Shared Pre-Footer: Partners & Client Testimonials -->
+<section class="lp-proof-band">
+  <div class="pub-wrap">
+    <!-- Partners Strip -->
+    <div class="lp-partners" data-reveal>
+      <div class="lp-partners-label">Khách hàng &amp; Đối tác đồng hành</div>
+      <div class="lp-partners-logos">
+        <div class="lp-partner-badge">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>VinaSteel Corp</span>
+        </div>
+        <div class="lp-partner-badge">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <span>Mekong Agro</span>
+        </div>
+        <div class="lp-partner-badge">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+          <span>VietRetail Group</span>
+        </div>
+        <div class="lp-partner-badge">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/></svg>
+          <span>Pacific Port</span>
+        </div>
+        <div class="lp-partner-badge">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          <span>TechBuild VN</span>
+        </div>
+        <div class="lp-partner-badge">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>
+          <span>Lotus Foods</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Client Testimonials -->
+    <div class="lp-testi-wrap">
+      <div class="lp-sec-center" data-reveal>
+        <span class="lp-eyebrow">Đánh giá thực tế</span>
+        <h2>Ý kiến khách hàng</h2>
+      </div>
+      <div class="lp-testi-grid">
+        <article class="lp-testi-card" data-reveal style="--delay: 0ms">
+          <div class="lp-stars" aria-label="5 sao">★★★★★</div>
+          <p class="lp-testi-quote">“Lịch xe luôn chuẩn xác, không còn tình trạng trễ chuyến giờ cao điểm. Hệ thống cập nhật biên bản giao nhận rất minh bạch.”</p>
+          <div class="lp-testi-author">
+            <img src="/assets/img/staff-1.jpg" alt="Trần Minh Quân" loading="lazy">
+            <div>
+              <strong>Trần Minh Quân</strong>
+              <span>Giám đốc Chuỗi cung ứng · VinaSteel</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="lp-testi-card" data-reveal style="--delay: 80ms">
+          <div class="lp-stars" aria-label="5 sao">★★★★★</div>
+          <p class="lp-testi-quote">“Dịch vụ kho trung chuyển kết hợp xuất hàng từng phần nối chuyến vận tải giúp chúng tôi tối ưu đáng kể chi phí phân phối.”</p>
+          <div class="lp-testi-author">
+            <img src="/assets/img/staff-4.jpg" alt="Lê Thanh Thảo" loading="lazy">
+            <div>
+              <strong>Lê Thanh Thảo</strong>
+              <span>Trưởng phòng Kho vận · VietRetail</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="lp-testi-card" data-reveal style="--delay: 160ms">
+          <div class="lp-stars" aria-label="5 sao">★★★★★</div>
+          <p class="lp-testi-quote">“Thuê xe tải tự lái bàn giao rõ ràng từ số km đến hiện trạng xe, báo giá trọn gói không phát sinh chi phí ngoài dự kiến.”</p>
+          <div class="lp-testi-author">
+            <img src="/assets/img/staff-3.jpg" alt="Nguyễn Hoàng Nam" loading="lazy">
+            <div>
+              <strong>Nguyễn Hoàng Nam</strong>
+              <span>Điều hành Vận tải · Mekong Agro</span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<footer class="pub-footer">
+  <div class="pub-wrap">
+    <div class="lx-footer-grid">
+      <!-- Column 1: About Us -->
+      <div class="lx-footer-col">
+        <h4>Về chúng tôi</h4>
+        <a class="brand lx-brand lx-footer-brand" href="/">
+          <span class="lx-brand-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>
+          </span>
+          <span><strong><%= appName %></strong></span>
+        </a>
+        <p class="lx-footer-desc">Giải pháp vận tải hàng hóa, cho thuê xe thương mại và kho trung chuyển chuyên nghiệp — chuẩn hóa quy trình, an toàn trên mọi hành trình.</p>
+      </div>
+
+      <!-- Column 2: Navigation -->
+      <div class="lx-footer-col">
+        <h4>Điều hướng</h4>
+        <ul class="lx-footer-links">
+          <li><a href="/">Trang chủ</a></li>
+          <li><a href="/gioi-thieu">Giới thiệu công ty</a></li>
+          <li><a href="/dich-vu">Dịch vụ logistics</a></li>
+          <li><a href="/tra-cuu">Tra cứu vận đơn</a></li>
+          <li><a href="/yeu-cau">Gửi yêu cầu báo giá</a></li>
+          <li><a href="/lien-he">Liên hệ hỗ trợ</a></li>
+        </ul>
+      </div>
+
+      <!-- Column 3: Contact Info -->
+      <div class="lx-footer-col">
+        <h4>Thông tin liên hệ</h4>
+        <ul class="lx-footer-contact">
+          <li>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            <span>Khu công nghiệp Cát Lái, TP. Thủ Đức, TP. Hồ Chí Minh</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            <span>Hotline: 1900 0000</span>
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+            <span>Email: lienhe@example.vn</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Column 4: Follow Us (Social Media) -->
+      <div class="lx-footer-col">
+        <h4>Theo dõi chúng tôi</h4>
+        <p class="lx-footer-desc" style="margin-bottom: 14px">Kết nối với Logistics Ops để cập nhật tin tức tuyến vận tải và ưu đãi mới nhất.</p>
+        <div class="lx-social-row">
+          <a class="lx-social-btn" href="/lien-he" aria-label="Facebook">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
+          </a>
+          <a class="lx-social-btn" href="/lien-he" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+          </a>
+          <a class="lx-social-btn" href="/lien-he" aria-label="YouTube">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17"/><path d="m10 15 5-3-5-3z"/></svg>
+          </a>
+          <a class="lx-social-btn" href="/lien-he" aria-label="Kênh tư vấn trực tuyến">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="lx-footer-bottom">
+      <span>© <%= new Date().getFullYear() %> <strong><%= appName %></strong> · Vận tải hàng hóa · Cho thuê xe · Kho trung chuyển</span>
+      <div class="lx-footer-mini-links">
+        <a href="/gioi-thieu">Giới thiệu</a>
+        <span>·</span>
+        <a href="/dich-vu">Dịch vụ</a>
+        <span>·</span>
+        <a href="/lien-he">Liên hệ</a>
+      </div>
+    </div>
+  </div>
+</footer>
+<script src="/assets/app.js?v=<%= typeof assetVer !== 'undefined' ? assetVer : '20261125a' %>" defer></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<%- include('../partials/pub-head', { fullBleed: true }) %>
+
+<%
+  const svcBanner = {
+    TRANSPORT: '/assets/img/svc-transport.jpg',
+    RENTAL: '/assets/img/svc-rental.jpg',
+    WAREHOUSE: '/assets/img/svc-warehouse.jpg',
+  };
+%>
+
+<section class="lp-subhero lp-subhero-img" style="background-image: url('<%= svcBanner[service] || '/assets/img/hero-port-sunset.jpg' %>')">
+  <div class="lp-subhero-shade" aria-hidden="true"></div>
+  <div class="pub-wrap lp-subhero-rel" data-reveal>
+    <span class="lp-eyebrow lp-eyebrow-light">Chi tiết dịch vụ · <%= helpers.serviceLabel(service) %></span>
+    <h1><%= page.title %></h1>
+    <div style="margin-top: 18px">
+      <a class="lp-btn lp-btn-orange" href="/yeu-cau?dich_vu=<%= service %>">Gửi yêu cầu báo giá dịch vụ này</a>
+    </div>
+  </div>
+</section>
+
+<section class="lp-band lp-band-white">
+  <div class="pub-wrap">
+    <div class="lp-detail-layout">
+      <div>
+        <div class="panel lp-rich-panel">
+          <%- page.body %>
+        </div>
+
+        <% if (service === 'TRANSPORT' && vehicles.length) { %>
+          <div class="panel lp-rich-panel">
+            <h3>Đội xe tham khảo</h3>
+            <p class="small muted">Thông tin tải trọng chỉ để tham khảo, không xác nhận khả năng phục vụ tại thời điểm đặt dịch vụ.</p>
+            <table>
+              <thead><tr><th>Loại xe</th><th class="num">Tải trọng</th><th>Mô tả</th></tr></thead>
+              <tbody>
+                <% for (const v of vehicles) { %>
+                  <tr><td><strong><%= v.type %></strong></td><td class="num"><%= helpers.num(v.capacity_kg) %> kg</td><td class="small muted"><%= v.description || '' %></td></tr>
+                <% } %>
+              </tbody>
+            </table>
+          </div>
+        <% } %>
+      </div>
+
+      <aside class="lp-side-card">
+        <h3>Đặt dịch vụ nhanh</h3>
+        <p class="small muted">Chuyên viên kinh doanh sẽ liên hệ xác nhận nhu cầu và gửi báo giá chính thức trong thời gian sớm nhất.</p>
+        <a class="lp-btn lp-btn-orange" style="width: 100%; justify-content: center; margin-bottom: 10px" href="/yeu-cau?dich_vu=<%= service %>">Gửi yêu cầu cho dịch vụ này</a>
+        <a class="btn btn-ghost" style="width: 100%; text-align: center" href="/dich-vu">← Xem các dịch vụ khác</a>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/pub-foot') %>

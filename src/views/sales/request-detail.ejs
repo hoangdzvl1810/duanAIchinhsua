@@ -1,0 +1,238 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <div>
+    <h1>Yêu cầu <span class="mono"><%= request.code %></span></h1>
+    <div class="sub">
+      <%= request.source === 'WEBSITE' ? 'Từ website' : 'Nhập nội bộ' %> ·
+      <%= helpers.serviceLabel(request.service_type) %> ·
+      <span class="badge badge-<%= helpers.statusTone(request.status) %>"><%= helpers.statusLabel(request.status) %></span>
+    </div>
+  </div>
+  <% if (permissions.includes('quote.write') && !order && request.status !== 'CLOSED_LOST') { %>
+    <a class="btn" href="/app/sales/requests/<%= request.id %>/quotes/new">+ Lập báo giá</a>
+  <% } %>
+</div>
+
+<div class="grid grid-2">
+  <div class="panel">
+    <h3>Thông tin khách gửi ban đầu</h3>
+    <dl class="kv">
+      <dt>Khách hàng</dt><dd><%= request.customer_name %></dd>
+      <dt>Người liên hệ</dt><dd><%= request.contact_name %></dd>
+      <dt>Điện thoại</dt><dd><%= request.phone %></dd>
+      <dt>Email</dt><dd><%= request.email || '—' %></dd>
+      <dt>Thời điểm</dt><dd><%= helpers.fmtDateTime(request.created_at) %></dd>
+      <dt>Phụ trách</dt><dd><%= request.owner_name || '—' %></dd>
+    </dl>
+    <p class="small muted" style="margin-top:10px">Thông tin khách gửi được giữ nguyên; phần làm rõ được lưu bổ sung ở nhật ký trao đổi.</p>
+  </div>
+
+  <div class="panel">
+    <h3>Nhu cầu</h3>
+    <p><%= helpers.requestSummary(request) %></p>
+    <% const p = helpers.payload(request.payload_json); %>
+    <dl class="kv">
+      <% if (request.service_type === 'TRANSPORT') { %>
+        <dt>Điểm lấy</dt><dd><%= p.pickup_address %></dd>
+        <dt>Điểm giao</dt><dd><%= p.delivery_address %></dd>
+        <dt>Hàng hóa</dt><dd><%= p.cargo_desc %></dd>
+        <dt>Khối lượng</dt><dd><%= helpers.num(p.weight_kg) %> kg</dd>
+        <dt>Lấy dự kiến</dt><dd><%= helpers.fmtDateTime(p.pickup_at) %></dd>
+      <% } else if (request.service_type === 'RENTAL') { %>
+        <dt>Loại xe</dt><dd><%= p.vehicle_type %></dd>
+        <dt>Tải trọng</dt><dd><%= helpers.num(p.capacity_kg) %> kg</dd>
+        <dt>Bắt đầu</dt><dd><%= helpers.fmtDateTime(p.start_at) %></dd>
+        <dt>Kết thúc</dt><dd><%= helpers.fmtDateTime(p.end_at) %></dd>
+        <dt>Mục đích</dt><dd><%= p.purpose %></dd>
+      <% } else { %>
+        <dt>Hàng hóa</dt><dd><%= p.cargo_desc %></dd>
+        <% for (const it of (p.items || [])) { %>
+          <dt>Đóng hang</dt><dd><%= it.qty %> <%= it.unit %> · <%= it.item_name %></dd>
+        <% } %>
+        <dt>Nhập dự kiến</dt><dd><%= helpers.fmtDateTime(p.expected_in_at) %></dd>
+      <% } %>
+      <% if (request.note) { %><dt>Ghi chú</dt><dd><%= request.note %></dd><% } %>
+    </dl>
+  </div>
+</div>
+
+<% if (permissions.includes('request.write')) { %>
+<div class="panel ai-sri-panel" id="sri-detail-panel"
+     data-sri-endpoint="/app/api/ai/sri/analyze"
+     data-feedback-endpoint="/app/api/ai/feedback"
+     data-csrf="<%= csrfToken %>"
+     data-mode="review"
+     data-service-hint="<%= request.service_type %>">
+  <div class="ai-panel-head">
+    <div>
+      <h3>AI Rà soát & Chuẩn hóa nội dung (SRI-01 / SRI-04 · A1)</h3>
+      <div class="small muted">Đối chiếu văn bản gốc với chuẩn tiếng Việt và rule Stage 1. Không tự ghi đè dữ liệu khách đã gửi.</div>
+    </div>
+    <button type="button" class="btn btn-sm btn-ghost" id="sri-review-btn">Chạy rà soát AI</button>
+  </div>
+  <% const rawReviewText = [
+    'Khách hàng: ' + request.customer_name,
+    'Liên hệ: ' + request.contact_name + ' ' + request.phone,
+    request.email ? ('Email: ' + request.email) : '',
+    helpers.requestSummary(request),
+    request.note ? ('Ghi chú: ' + request.note) : '',
+  ].filter(Boolean).join('\n'); %>
+  <textarea id="sri-raw-text" hidden><%= rawReviewText %></textarea>
+  <div id="sri-result" class="ai-result-box" style="display:none;margin-top:12px"></div>
+</div>
+<% } %>
+
+<% if (permissions.includes('request.write') || permissions.includes('request.assign')) { %>
+<div class="panel">
+  <h3>Thao tác</h3>
+  <div class="grid grid-2">
+    <% if (permissions.includes('request.write')) { %>
+      <form method="post" action="/app/sales/requests/<%= request.id %>/link-customer">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field">
+          <label for="customer_id">Đối chiếu khách hàng ACTIVE</label>
+          <select id="customer_id" name="customer_id" required>
+            <option value="">-- Chọn khách hàng --</option>
+            <% for (const c of customers) { %>
+              <option value="<%= c.id %>" <%= request.customer_id === c.id ? 'selected' : '' %>><%= c.code %> · <%= c.name %></option>
+            <% } %>
+          </select>
+          <div class="hint">Bắt buộc trước khi phát hành báo giá.</div>
+        </div>
+        <button class="btn btn-sm" type="submit">Gán khách hàng</button>
+      </form>
+    <% } %>
+
+    <% if (permissions.includes('request.assign')) { %>
+      <form method="post" action="/app/sales/requests/<%= request.id %>/assign">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field">
+          <label for="assigned_to">Người phụ trách (SAL)</label>
+          <select id="assigned_to" name="assigned_to" required>
+            <option value="">-- Chọn --</option>
+            <% for (const u of salUsers) { %>
+              <option value="<%= u.id %>" <%= request.assigned_to === u.id ? 'selected' : '' %>><%= u.display_name %></option>
+            <% } %>
+          </select>
+        </div>
+        <button class="btn btn-sm" type="submit">Phân công</button>
+      </form>
+    <% } %>
+  </div>
+
+  <% if (permissions.includes('request.write')) { %>
+    <h3>Chuyển trạng thái</h3>
+    <form method="post" action="/app/sales/requests/<%= request.id %>/status" class="grid grid-3">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field">
+        <label for="status">Trạng thái mới</label>
+        <select id="status" name="status" required>
+          <% const allowed = { NEW: ['CLARIFYING','CLOSED_LOST'], CLARIFYING: ['QUOTING','CLOSED_LOST'], QUOTING: ['CLARIFYING','CLOSED_LOST'], CONFIRMED: [], CLOSED_LOST: [] }[request.status] || []; %>
+          <% for (const s of allowed) { %>
+            <option value="<%= s %>"><%= helpers.statusLabel(s) %></option>
+          <% } %>
+        </select>
+        <% if (allowed.length === 0) { %><div class="hint">Không còn chuyển trạng thái hợp lệ.</div><% } %>
+      </div>
+      <div class="field">
+        <label for="reason">Lý do (bắt buộc khi đóng)</label>
+        <input id="reason" name="reason" type="text" maxlength="2000">
+      </div>
+      <div class="field" style="align-self:end">
+        <button class="btn btn-sm" type="submit" <%= allowed.length === 0 ? 'disabled' : '' %>>Chuyến</button>
+      </div>
+    </form>
+  <% } %>
+
+  <% if (permissions.includes('request.reissue_token')) { %>
+    <details style="margin-top:14px">
+      <summary>Thu hồi / cấp lại mã tra cứu</summary>
+      <form method="post" action="/app/sales/requests/<%= request.id %>/reissue-token">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field">
+          <label class="req" for="verification">Cách xác minh người liên hệ</label>
+          <input id="verification" name="verification" type="text" required maxlength="2000" placeholder="VD: gọi lại số cũ, xác nhận tên người nhận">
+        </div>
+        <div class="field">
+          <label class="req" for="reason">Lý do</label>
+          <input id="reason" name="reason" type="text" required maxlength="2000">
+        </div>
+        <button class="btn btn-sm" type="submit">Cấp lại mã tra cứu</button>
+      </form>
+    </details>
+  <% } %>
+</div>
+<% } %>
+
+<div class="panel">
+  <h3>Nhật ký trao đổi</h3>
+  <% if (permissions.includes('request.write')) { %>
+    <form method="post" action="/app/sales/requests/<%= request.id %>/events" class="grid grid-3" style="margin-bottom:14px">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field">
+        <label for="kind">Kênh</label>
+        <select id="kind" name="kind">
+          <option value="PHONE">Điện thoại</option>
+          <option value="EMAIL">Email</option>
+          <option value="MEETING">Gặp trực tiếp</option>
+          <option value="NOTE">Ghi chú</option>
+          <option value="CLARIFY">Làm rõ</option>
+        </select>
+      </div>
+      <div class="field" style="grid-column: span 2">
+        <label class="req" for="note">Nội dung</label>
+        <input id="note" name="note" type="text" required maxlength="2000">
+      </div>
+      <div class="field" style="align-self:end">
+        <button class="btn btn-sm" type="submit">Ghi nhận</button>
+      </div>
+    </form>
+  <% } %>
+
+  <% if (events.length === 0) { %>
+    <p class="muted small">Chưa có trao đổi nào.</p>
+  <% } else { %>
+    <ul class="timeline">
+      <% for (const e of events) { %>
+        <li>
+          <strong><%= e.kind %></strong> · <%= e.note %>
+          <div class="when"><%= helpers.fmtDateTime(e.created_at) %> · <%= e.actor_name || 'hệ thống' %></div>
+        </li>
+      <% } %>
+    </ul>
+  <% } %>
+</div>
+
+<div class="panel">
+  <h3>Báo giá</h3>
+  <% if (quotes.length === 0) { %>
+    <p class="muted small">Chưa có báo giá.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>Mã</th><th class="num">Phiên bản</th><th class="num">Tổng tiền</th><th>Hiệu lực đến</th><th>Trạng thái</th><th></th></tr></thead>
+      <tbody>
+        <% for (const q of quotes) { %>
+          <tr>
+            <td class="mono"><a href="/app/sales/quotes/<%= q.id %>"><%= q.code %></a></td>
+            <td class="num">v<%= q.version %></td>
+            <td class="num"><%= helpers.formatVnd(q.total_amount) %></td>
+            <td class="small"><%= helpers.fmtDate(q.valid_until) %></td>
+            <td><span class="badge badge-<%= helpers.statusTone(q.effective_status) %>"><%= helpers.statusLabel(q.effective_status) %></span></td>
+            <td class="right"><a class="small" href="/app/sales/quotes/<%= q.id %>">Xem</a></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<% if (order) { %>
+<div class="panel">
+  <h3>Đơn dịch vụ</h3>
+  <p><a class="mono" href="/app/sales/orders/<%= order.id %>"><%= order.code %></a>
+    <span class="badge badge-<%= helpers.statusTone(order.status) %>"><%= helpers.statusLabel(order.status) %></span></p>
+</div>
+<% } %>
+
+<%- include('../partials/int-foot') %>

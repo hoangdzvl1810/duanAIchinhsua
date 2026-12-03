@@ -1,0 +1,262 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <h1>Danh mục dùng chung (ADM-03)</h1>
+  <p class="muted">Quản lý ba nhóm dịch vụ cố định, loại xe, đơn vị đếm hàng và thông tin kho/liên hệ theo quy định SRS.</p>
+</div>
+
+<!-- 1. Ba nhóm dịch vụ cố định (Cố định, không được ngừng dùng) -->
+<div class="panel">
+  <h2>1. Dịch vụ cố định</h2>
+  <p class="muted small">Ba dịch vụ cốt lõi của công ty (Vận tải, Thuê xe, Kho) không được vô hiệu hóa để bảo đảm tính toàn vẹn hệ thống.</p>
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>Mã</th>
+          <th>Tên dịch vụ</th>
+          <th>Mô tả</th>
+          <th>Trạng thái</th>
+          <th>Cập nhật</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for (const s of services) { %>
+          <tr>
+            <td><code><%= s.code %></code></td>
+            <form method="post" action="/app/admin/catalog/services/<%= s.code %>">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="version" value="<%= s.version %>">
+              <td>
+                <input type="text" name="name" value="<%= s.name %>" required class="input-sm">
+              </td>
+              <td>
+                <input type="text" name="description" value="<%= s.description || '' %>" class="input-sm" style="width: 280px;">
+              </td>
+              <td><span class="badge badge-success">ACTIVE</span></td>
+              <td class="small muted"><%= helpers.fmtDateTime(s.updated_at) %></td>
+              <td>
+                <button type="submit" class="btn btn-sm">Lưu</button>
+              </td>
+            </form>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 2. Loại xe (vehicle_types) -->
+<div class="panel">
+  <div class="row-between">
+    <h2>2. Loại phương tiện (Vehicle Types)</h2>
+  </div>
+  <p class="muted small">Danh mục chủng loại xe phục vụ phân công vận tải và đăng ký xe mới.</p>
+  
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Mã</th>
+          <th>Tên loại xe</th>
+          <th>Tải trọng mặc định (kg)</th>
+          <th>Mô tả</th>
+          <th>Trạng thái</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for (const vt of vehicleTypes) { %>
+          <tr>
+            <td><%= vt.id %></td>
+            <td><code><%= vt.code %></code></td>
+            <form method="post" action="/app/admin/catalog/vehicle-types/<%= vt.id %>">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="version" value="<%= vt.version %>">
+              <td><input type="text" name="name" value="<%= vt.name %>" required class="input-sm"></td>
+              <td><input type="number" name="default_capacity_kg" value="<%= vt.default_capacity_kg || '' %>" min="1" class="input-sm" style="width: 100px;"></td>
+              <td><input type="text" name="description" value="<%= vt.description || '' %>" class="input-sm"></td>
+              <td>
+                <% if (vt.status === 'ACTIVE') { %>
+                  <span class="badge badge-success">ACTIVE</span>
+                <% } else { %>
+                  <span class="badge badge-muted">INACTIVE</span>
+                <% } %>
+              </td>
+              <td>
+                <button type="submit" class="btn btn-sm">Lưu</button>
+            </form>
+                <form method="post" action="/app/admin/catalog/vehicle-types/<%= vt.id %>/status" class="inline">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <% if (vt.status === 'ACTIVE') { %>
+                    <input type="hidden" name="status" value="INACTIVE">
+                    <button type="submit" class="btn btn-sm btn-ghost" data-confirm="Ngừng sử dụng loại xe này? Hồ sơ cũ vẫn giữ nguyên.">Ngừng dùng</button>
+                  <% } else { %>
+                    <input type="hidden" name="status" value="ACTIVE">
+                    <button type="submit" class="btn btn-sm btn-ghost">Kích hoạt</button>
+                  <% } %>
+                </form>
+              </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <details style="margin-top: 15px;">
+    <summary class="btn btn-sm btn-ghost">+ Thêm mới loại xe</summary>
+    <form method="post" action="/app/admin/catalog/vehicle-types" style="margin-top: 10px; max-width: 600px;">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field">
+        <label class="req" for="vt_code">Mã loại xe (VD: TAI_1.5T, TAI_5T)</label>
+        <input id="vt_code" name="code" type="text" required maxlength="40">
+      </div>
+      <div class="field">
+        <label class="req" for="vt_name">Tên loại xe</label>
+        <input id="vt_name" name="name" type="text" required maxlength="200">
+      </div>
+      <div class="field">
+        <label for="vt_cap">Tải trọng mặc định (kg)</label>
+        <input id="vt_cap" name="default_capacity_kg" type="number" min="1">
+      </div>
+      <div class="field">
+        <label for="vt_desc">Mô tả</label>
+        <input id="vt_desc" name="description" type="text" maxlength="500">
+      </div>
+      <button type="submit" class="btn btn-sm">Tạo loại xe</button>
+    </form>
+  </details>
+</div>
+
+<!-- 3. Đơn vị đếm hàng (cargo_units) -->
+<div class="panel">
+  <h2>3. Đơn vị đếm hàng (Cargo Counting Units)</h2>
+  <p class="muted small">Đơn vị đếm hàng kho (kiện, thùng, pallet...). Lưu ý: các đơn vị đã phát sinh giao dịch nhập/xuất kho sẽ bị khóa đổi tên/ý nghĩa (unit-lock) để bảo toàn lịch sử theo BR-10.</p>
+  
+  <div class="table-responsive">
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Mã đơn vị</th>
+          <th>Tên đơn vị</th>
+          <th>Mô tả</th>
+          <th>Trạng thái</th>
+          <th>Khóa giao dịch</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for (const u of cargoUnits) { %>
+          <tr>
+            <td><%= u.id %></td>
+            <td><code><%= u.code %></code></td>
+            <form method="post" action="/app/admin/catalog/units/<%= u.id %>">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="version" value="<%= u.version %>">
+              <td><input type="text" name="name" value="<%= u.name %>" required class="input-sm" <%= u.is_locked ? 'title="Đơn vị đã phát sinh giao dịch kho"' : '' %>></td>
+              <td><input type="text" name="description" value="<%= u.description || '' %>" class="input-sm"></td>
+              <td>
+                <% if (u.status === 'ACTIVE') { %>
+                  <span class="badge badge-success">ACTIVE</span>
+                <% } else { %>
+                  <span class="badge badge-muted">INACTIVE</span>
+                <% } %>
+              </td>
+              <td>
+                <% if (u.is_locked) { %>
+                  <span class="badge badge-warn" title="Đã có dòng hàng phát sinh giao dịch nhập/xuất">LOCKED</span>
+                <% } else { %>
+                  <span class="badge badge-ghost">OPEN</span>
+                <% } %>
+              </td>
+              <td>
+                <button type="submit" class="btn btn-sm">Lưu</button>
+            </form>
+                <form method="post" action="/app/admin/catalog/units/<%= u.id %>/status" class="inline">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <% if (u.status === 'ACTIVE') { %>
+                    <input type="hidden" name="status" value="INACTIVE">
+                    <button type="submit" class="btn btn-sm btn-ghost" data-confirm="Ngừng sử dụng đơn vị này?">Ngừng dùng</button>
+                  <% } else { %>
+                    <input type="hidden" name="status" value="ACTIVE">
+                    <button type="submit" class="btn btn-sm btn-ghost">Kích hoạt</button>
+                  <% } %>
+                </form>
+              </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+
+  <details style="margin-top: 15px;">
+    <summary class="btn btn-sm btn-ghost">+ Thêm mới đơn vị đếm</summary>
+    <form method="post" action="/app/admin/catalog/units" style="margin-top: 10px; max-width: 600px;">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field">
+        <label class="req" for="u_code">Mã đơn vị (VD: KIEN, THUNG, PALLET)</label>
+        <input id="u_code" name="code" type="text" required maxlength="40">
+      </div>
+      <div class="field">
+        <label class="req" for="u_name">Tên hiển thị (VD: kiện, thùng, pallet)</label>
+        <input id="u_name" name="name" type="text" required maxlength="200">
+      </div>
+      <div class="field">
+        <label for="u_desc">Mô tả</label>
+        <input id="u_desc" name="description" type="text" maxlength="500">
+      </div>
+      <button type="submit" class="btn btn-sm">Tạo đơn vị</button>
+    </form>
+  </details>
+</div>
+
+<!-- 4. Cấu hình kho & liên hệ công ty (site_settings) -->
+<div class="panel">
+  <h2>4. Thông tin kho & liên hệ công ty</h2>
+  <p class="muted small">Thông tin này được dùng chung trên toàn hệ thống và hiển thị công khai trên website.</p>
+  <form method="post" action="/app/admin/catalog/settings" style="max-width: 700px;">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="grid grid-2">
+      <div class="field">
+        <label class="req" for="st_comp">Tên công ty</label>
+        <input id="st_comp" name="company_name" type="text" required value="<%= settings.company_name || '' %>">
+      </div>
+      <div class="field">
+        <label class="req" for="st_hot">Hotline</label>
+        <input id="st_hot" name="hotline" type="text" required value="<%= settings.hotline || '' %>">
+      </div>
+      <div class="field">
+        <label class="req" for="st_em">Email liên hệ</label>
+        <input id="st_em" name="email" type="email" required value="<%= settings.email || '' %>">
+      </div>
+      <div class="field">
+        <label class="req" for="st_wh_name">Tên kho trung chuyển</label>
+        <input id="st_wh_name" name="warehouse_name" type="text" required value="<%= settings.warehouse_name || '' %>">
+      </div>
+    </div>
+    <div class="field">
+      <label class="req" for="st_addr">Địa chỉ văn phòng</label>
+      <input id="st_addr" name="office_address" type="text" required value="<%= settings.office_address || '' %>">
+    </div>
+    <div class="field">
+      <label class="req" for="st_wh_addr">Địa chỉ kho trung chuyển</label>
+      <input id="st_wh_addr" name="warehouse_address" type="text" required value="<%= settings.warehouse_address || '' %>">
+    </div>
+    <div class="grid grid-2">
+      <div class="field">
+        <label for="st_hours">Giờ làm việc</label>
+        <input id="st_hours" name="working_hours" type="text" value="<%= settings.working_hours || '' %>">
+      </div>
+      <div class="field">
+        <label for="st_supp">Ghi chú hỗ trợ</label>
+        <input id="st_supp" name="support_note" type="text" value="<%= settings.support_note || '' %>">
+      </div>
+    </div>
+    <button type="submit" class="btn" style="margin-top: 10px;">Lưu cấu hình</button>
+  </form>
+</div>
+
+<%- include('../partials/int-foot') %>

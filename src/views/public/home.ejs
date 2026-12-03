@@ -1,0 +1,218 @@
+<%- include('../partials/pub-head', { fullBleed: true }) %>
+
+<%
+  const svcMeta = {
+    TRANSPORT: {
+      img: '/assets/img/svc-transport.jpg',
+      tag: 'Đường bộ & Liên tỉnh',
+      badge: 'Đa tải trọng',
+    },
+    RENTAL: {
+      img: '/assets/img/svc-rental.jpg',
+      tag: 'Xe thương mại tự lái',
+      badge: 'Giao xe nhanh',
+    },
+    WAREHOUSE: {
+      img: '/assets/img/svc-warehouse.jpg',
+      tag: 'Lưu kho & Phân phối',
+      badge: 'Kiểm tồn chặt',
+    },
+  };
+%>
+
+<!-- Full-Width Hero Section -->
+<section class="lp-hero">
+  <div class="lp-hero-bg" data-parallax="0.18" style="background-image: url('/assets/img/hero-port-sunset.jpg')" aria-hidden="true"></div>
+  <div class="lp-hero-overlay" aria-hidden="true"></div>
+
+  <div class="pub-wrap lp-hero-inner">
+    <div class="lp-hero-content" data-reveal>
+      <div class="lp-pill">
+        <span class="lp-pulse-dot" aria-hidden="true"></span>
+        <span>Logistics Ops · Vận hành chuẩn xác 24/7</span>
+      </div>
+
+      <h1 class="lp-hero-title">Vận tải đường bộ, đường biển và hàng không</h1>
+      <p class="lp-hero-subtitle">Giải pháp logistics tích hợp toàn cầu cho doanh nghiệp của bạn</p>
+
+      <% if (home && home.body) { %>
+        <div class="lp-hero-cms"><%- home.body %></div>
+      <% } %>
+
+      <div class="lp-hero-actions">
+        <a class="lp-btn lp-btn-orange" href="/yeu-cau">
+          <span>Gửi yêu cầu báo giá</span>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+        <a class="lp-btn lp-btn-navy-outline" href="/tra-cuu">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span>Tra cứu vận đơn</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- 4 Key Metrics Bar -->
+    <div class="lp-metrics-bar" data-reveal>
+      <div class="lp-metric-item">
+        <div class="lp-metric-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        </div>
+        <div>
+          <div class="lp-metric-val"><span data-count="63">63</span></div>
+          <div class="lp-metric-lbl">Tỉnh thành kết nối</div>
+        </div>
+      </div>
+
+      <div class="lp-metric-item">
+        <div class="lp-metric-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="10" x2="14" y1="2" y2="2"/><line x1="12" x2="15" y1="14" y2="11"/><circle cx="12" cy="14" r="8"/></svg>
+        </div>
+        <div>
+          <div class="lp-metric-val"><span data-count="98.6" data-decimals="1">98.6</span>%</div>
+          <div class="lp-metric-lbl">Tỷ lệ giao đúng hạn</div>
+        </div>
+      </div>
+
+      <div class="lp-metric-item">
+        <div class="lp-metric-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3"/></svg>
+        </div>
+        <div>
+          <div class="lp-metric-val">24/7</div>
+          <div class="lp-metric-lbl">Điều phối &amp; hỗ trợ</div>
+        </div>
+      </div>
+
+      <div class="lp-metric-item">
+        <div class="lp-metric-ico" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>
+        </div>
+        <div>
+          <div class="lp-metric-val"><span data-count="100">100</span>%</div>
+          <div class="lp-metric-lbl">Bằng chứng giao nhận</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Core Services Section (White Background) -->
+<section class="lp-band lp-band-white">
+  <div class="pub-wrap">
+    <div class="lp-sec-head" data-reveal>
+      <span class="lp-eyebrow">Giải pháp cốt lõi</span>
+      <h2>Hệ sinh thái dịch vụ Logistics chuyên nghiệp</h2>
+      <p class="muted">Đáp ứng trọn vẹn nhu cầu vận chuyển hàng hóa, thuê xe tải tự lái và lưu kho trung chuyển trên cùng một đầu mối.</p>
+    </div>
+
+    <div class="lp-svc-grid">
+      <% services.forEach((s, idx) => { const meta = svcMeta[s.service] || {}; %>
+        <article class="lp-svc-card" data-reveal style="--delay: <%= idx * 90 %>ms">
+          <a class="lp-svc-media" href="/dich-vu/<%= s.service.toLowerCase() %>">
+            <img src="<%= meta.img || '/assets/img/hero-port-sunset.jpg' %>" alt="<%= s.title %>" loading="lazy">
+            <div class="lp-svc-shade" aria-hidden="true"></div>
+            <% if (meta.badge) { %><span class="lp-svc-badge"><%= meta.badge %></span><% } %>
+            <div class="lp-svc-float-title">
+              <span class="lp-svc-tag"><%= meta.tag || s.service %></span>
+              <h3><%= s.title %></h3>
+            </div>
+          </a>
+          <div class="lp-svc-body">
+            <p class="small muted"><%= String(s.body || '').replace(/<[^>]*>/g, '').slice(0, 165) %>…</p>
+            <div class="lp-svc-foot">
+              <a class="lp-svc-link" href="/dich-vu/<%= s.service.toLowerCase() %>">
+                <span>Khám phá dịch vụ</span>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+              <a class="lp-svc-quote" href="/yeu-cau?dich_vu=<%= s.service %>">Báo giá</a>
+            </div>
+          </div>
+        </article>
+      <% }) %>
+      <% if (services.length === 0) { %>
+        <p class="muted">Chưa có nội dung dịch vụ được xuất bản.</p>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<!-- 4-Step Process Section (Slate Background - Seamless Transition) -->
+<section class="lp-band lp-band-slate">
+  <div class="pub-wrap">
+    <div class="lp-sec-center" data-reveal>
+      <span class="lp-eyebrow">Quy trình 4 bước</span>
+      <h2>Triển khai nhanh chóng, kiểm soát minh bạch</h2>
+      <p class="muted">Mọi đơn hàng đều được theo dõi xuyên suốt từ khâu tiếp nhận đến khi hoàn tất bàn giao chứng từ.</p>
+    </div>
+
+    <div class="lp-steps-grid">
+      <div class="lp-steps-line" aria-hidden="true"></div>
+
+      <div class="lp-step-card" data-reveal style="--delay: 0ms">
+        <div class="lp-step-circle">01</div>
+        <h3>Tiếp nhận yêu cầu</h3>
+        <p class="small muted">Gửi thông tin lô hàng, tuyến đường hoặc nhu cầu thuê xe và nhận mã tra cứu ngay lập tức.</p>
+      </div>
+
+      <div class="lp-step-card" data-reveal style="--delay: 100ms">
+        <div class="lp-step-circle">02</div>
+        <h3>Báo giá chi tiết</h3>
+        <p class="small muted">Tư vấn phương án vận chuyển tối ưu với bảng giá minh bạch từng hạng mục, không chi phí ẩn.</p>
+      </div>
+
+      <div class="lp-step-card" data-reveal style="--delay: 200ms">
+        <div class="lp-step-circle">03</div>
+        <h3>Điều phối &amp; Vận hành</h3>
+        <p class="small muted">Phân bổ xe đúng tải trọng, khóa lịch chống trùng lặp và giám sát lộ trình xuyên suốt.</p>
+      </div>
+
+      <div class="lp-step-card" data-reveal style="--delay: 300ms">
+        <div class="lp-step-circle">04</div>
+        <h3>Nghiệm thu &amp; Quyết toán</h3>
+        <p class="small muted">Bàn giao kèm hình ảnh bằng chứng thực tế, biên bản đầy đủ và đối soát công nợ rõ ràng.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ & CTA Section (White Background) -->
+<section class="lp-band lp-band-white">
+  <div class="pub-wrap">
+    <% if (faqs.length) { %>
+      <div class="lp-faq-section">
+        <div class="lp-sec-head" data-reveal>
+          <span class="lp-eyebrow">Hỗ trợ thông tin</span>
+          <h2>Câu hỏi thường gặp</h2>
+        </div>
+        <div class="lp-faq-list" data-reveal>
+          <% for (const f of faqs) { %>
+            <details class="lp-faq-item">
+              <summary>
+                <span><%= f.title %></span>
+                <span class="lp-faq-icon" aria-hidden="true"></span>
+              </summary>
+              <div class="lp-faq-body small"><%- f.body %></div>
+            </details>
+          <% } %>
+        </div>
+      </div>
+    <% } %>
+
+    <!-- CTA Banner -->
+    <div class="lp-cta-banner" data-reveal>
+      <div class="lp-cta-bg" style="background-image: url('/assets/img/cta-sign.jpg')" aria-hidden="true"></div>
+      <div class="lp-cta-shade" aria-hidden="true"></div>
+      <div class="lp-cta-text">
+        <span class="lp-eyebrow lp-eyebrow-light">Tư vấn giải pháp miễn phí</span>
+        <h2>Sẵn sàng tối ưu vận tải cho doanh nghiệp của bạn?</h2>
+        <p class="small">Gửi yêu cầu để được tư vấn nhanh chóng. Giá hiển thị trên website (nếu có) chỉ là tham khảo, không phải báo giá cam kết.</p>
+      </div>
+      <div class="lp-cta-btns">
+        <a class="lp-btn lp-btn-orange" href="/yeu-cau">Gửi yêu cầu báo giá</a>
+        <a class="lp-btn lp-btn-navy-outline" href="/tra-cuu">Tra cứu vận đơn</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/pub-foot') %>

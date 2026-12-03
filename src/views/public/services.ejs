@@ -1,0 +1,73 @@
+<%- include('../partials/pub-head', { fullBleed: true }) %>
+
+<%
+  const svcMeta = {
+    TRANSPORT: {
+      img: '/assets/img/svc-transport.jpg',
+      tag: 'Vận tải chuyên tuyến',
+      badge: '1 – 15 tấn',
+      features: ['Nhận & giao hàng tận nơi kèm ảnh biên bản', 'Đội xe tải thùng kín, mui bạt đa tải trọng', 'Theo dõi lộ trình và xử lý sự cố tức thời'],
+    },
+    RENTAL: {
+      img: '/assets/img/svc-rental.jpg',
+      tag: 'Thuê xe không tài xế',
+      badge: 'Linh hoạt theo ngày',
+      features: ['Đặt lịch giữ xe trước, cam kết không trùng lịch', 'Biên bản bàn giao km, nhiên liệu & hiện trạng rõ ràng', 'Thủ tục nhanh gọn cho doanh nghiệp & cá nhân'],
+    },
+    WAREHOUSE: {
+      img: '/assets/img/svc-warehouse.jpg',
+      tag: 'Lưu kho & Trung chuyển',
+      badge: 'Quản lý theo lô',
+      features: ['Nhập kho nhiều đợt, xuất kho từng phần linh hoạt', 'Kiểm soát tồn kho thực tế chính xác theo đơn vị', 'Hỗ trợ nối chuyến vận tải trực tiếp từ kho'],
+    },
+  };
+%>
+
+<!-- Sub-Hero Header -->
+<section class="lp-subhero">
+  <div class="pub-wrap" data-reveal>
+    <span class="lp-eyebrow lp-eyebrow-light">Danh mục dịch vụ</span>
+    <h1>Giải pháp Logistics tích hợp linh hoạt</h1>
+    <p class="lp-subhero-lead">Lựa chọn dịch vụ phù hợp với quy mô hàng hóa và kế hoạch vận hành của doanh nghiệp bạn.</p>
+  </div>
+</section>
+
+<!-- 3 Redesigned Service Cards -->
+<section class="lp-band lp-band-white">
+  <div class="pub-wrap">
+    <div class="lp-svc-grid">
+      <% services.forEach((s, idx) => { const meta = svcMeta[s.service] || {}; %>
+        <article class="lp-svc-card" data-reveal style="--delay: <%= idx * 90 %>ms">
+          <a class="lp-svc-media" href="/dich-vu/<%= s.service.toLowerCase() %>">
+            <img src="<%= meta.img || '/assets/img/hero-port-sunset.jpg' %>" alt="<%= s.title %>" loading="lazy">
+            <div class="lp-svc-shade" aria-hidden="true"></div>
+            <% if (meta.badge) { %><span class="lp-svc-badge"><%= meta.badge %></span><% } %>
+            <div class="lp-svc-float-title">
+              <span class="lp-svc-tag"><%= meta.tag || s.service %></span>
+              <h3><%= s.title %></h3>
+            </div>
+          </a>
+          <div class="lp-svc-body">
+            <p class="small muted"><%= String(s.body || '').replace(/<[^>]*>/g, '').slice(0, 180) %>…</p>
+            <% if (meta.features) { %>
+              <ul class="lp-svc-features">
+                <% for (const feat of meta.features) { %>
+                  <li><%= feat %></li>
+                <% } %>
+              </ul>
+            <% } %>
+            <div class="lp-svc-foot">
+              <a class="lp-svc-link" href="/dich-vu/<%= s.service.toLowerCase() %>">
+                <span>Xem chi tiết</span>
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              </a>
+              <a class="btn btn-cta-orange btn-sm" href="/yeu-cau?dich_vu=<%= s.service %>">Gửi yêu cầu</a>
+            </div>
+          </div>
+        </article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/pub-foot') %>

@@ -1,0 +1,10 @@
+<%- include('partials/pub-head') %>
+
+<div class="auth-box">
+  <h1>Có lỗi xảy ra</h1>
+  <p><%= message %></p>
+  <% if (ref) { %><p class="small muted">Mã lần xử lý: <span class="mono">[<%= ref %>]</span></p><% } %>
+  <a class="btn" href="/">Về trang chủ</a>
+</div>
+
+<%- include('partials/pub-foot') %>

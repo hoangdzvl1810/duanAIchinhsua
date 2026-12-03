@@ -1,0 +1,151 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <div>
+    <h1>Đơn <span class="mono"><%= order.code %></span></h1>
+    <div class="sub">
+      <%= order.customer.name %> · <%= helpers.serviceLabel(order.service_type) %> ·
+      <span class="badge badge-<%= helpers.statusTone(order.status) %>"><%= helpers.statusLabel(order.status) %></span>
+    </div>
+  </div>
+  <div class="btn-row">
+    <% if (trip) { %><a class="btn btn-ghost" href="/app/dispatch/trips/<%= trip.id %>">Mở chuyến</a><% } %>
+    <% if (rent) { %><a class="btn btn-ghost" href="/app/dispatch/rentals/<%= rent.id %>">Mo hồ sơ thue</a><% } %>
+    <% if (lot) { %><a class="btn btn-ghost" href="/app/warehouse/lots/<%= lot.id %>">Mở lô hàng</a><% } %>
+    <% if (permissions.includes('payment.read')) { %><a class="btn btn-ghost" href="/app/finance/orders/<%= order.id %>">Thanh toán</a><% } %>
+  </div>
+</div>
+
+<div class="grid grid-2">
+  <div class="panel">
+    <h3>Thông tin chốt</h3>
+    <dl class="kv">
+      <dt>Khách hàng</dt><dd><a href="/app/sales/customers/<%= order.customer.id %>"><%= order.customer.code %> · <%= order.customer.name %></a></dd>
+      <dt>Báo giá</dt><dd class="mono"><%= order.snapshot.quote_code %> v<%= order.quote_version %></dd>
+      <dt>Giá trị chốt</dt><dd><%= helpers.formatVnd(order.snapshot.total_amount) %></dd>
+      <dt>Ngày đến hạn</dt><dd><%= helpers.fmtDate(order.due_date) %></dd>
+      <% if (order.committed_start) { %><dt>Bắt đầu cam kết</dt><dd><%= helpers.fmtDateTime(order.committed_start) %></dd><% } %>
+      <% if (order.committed_end) { %><dt>Kết thúc cam kết</dt><dd><%= helpers.fmtDateTime(order.committed_end) %></dd><% } %>
+      <dt>Ngày tạo</dt><dd><%= helpers.fmtDateTime(order.created_at) %></dd>
+      <% if (order.status === 'CANCELLED') { %>
+        <dt>Lý do hủy</dt><dd><%= order.cancelled_reason %></dd>
+      <% } %>
+    </dl>
+  </div>
+
+  <div class="panel">
+    <h3>Công nợ</h3>
+    <dl class="kv">
+      <dt>Giá báo giá</dt><dd><%= helpers.formatVnd(receivable.quote_amount) %></dd>
+      <dt>Phụ phí đã duyệt</dt><dd><%= helpers.formatVnd(receivable.approved_surcharges) %></dd>
+      <dt>Tổng phải thu</dt><dd><strong><%= helpers.formatVnd(receivable.total_due) %></strong></dd>
+      <dt>Đã thu</dt><dd><%= helpers.formatVnd(receivable.total_collected) %></dd>
+      <dt>Còn phải thu</dt><dd><strong><%= helpers.formatVnd(receivable.outstanding) %></strong></dd>
+      <dt>Trạng thái</dt>
+      <dd>
+        <span class="badge badge-<%= helpers.statusTone(receivable.payment_status) %>"><%= helpers.statusLabel(receivable.payment_status) %></span>
+        <% if (receivable.overdue) { %><span class="badge badge-bad">Quá hạn</span><% } %>
+      </dd>
+    </dl>
+    <% if (receivable.pending_surcharges > 0) { %>
+      <p class="small muted" style="margin-top:8px"><%= receivable.pending_surcharges %> phụ phí đang chờ duyệt (chưa tính vào phải thu).</p>
+    <% } %>
+  </div>
+</div>
+
+<div class="panel">
+  <h3>Phụ phí</h3>
+  <% if (order.surcharges.length === 0) { %>
+    <p class="muted small">Chưa có phụ phí.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>Số tiền</th><th>Lý do</th><th>Trạng thái</th><th>Thời điểm</th><th>Quyết định</th></tr></thead>
+      <tbody>
+        <% for (const s of order.surcharges) { %>
+          <tr>
+            <td class="num"><%= helpers.formatVnd(s.amount) %></td>
+            <td class="small"><%= s.reason %></td>
+            <td><span class="badge badge-<%= helpers.statusTone(s.status) %>"><%= helpers.statusLabel(s.status) %></span></td>
+            <td class="small"><%= helpers.fmtDateTime(s.created_at) %></td>
+            <td>
+              <% if (permissions.includes('surcharge.decide') && s.status === 'PENDING') { %>
+                <form method="post" action="/app/orders/<%= order.id %>/surcharges/<%= s.id %>/decide" class="btn-row">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <select name="decision" aria-label="Quyết định phu phi">
+                    <option value="APPROVED">Duyệt</option>
+                    <option value="REJECTED">Từ chối</option>
+                  </select>
+                  <input name="note" type="text" maxlength="2000" placeholder="Ghi chú duyet">
+                  <button class="btn btn-sm" type="submit">Ghi nhận</button>
+                </form>
+              <% } else if (s.decided_note) { %>
+                <span class="small muted"><%= s.decided_note %></span>
+              <% } %>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+    <% if (order.surcharges.some((s) => s.status === 'PENDING') && !permissions.includes('surcharge.decide')) { %>
+      <p class="small muted" style="margin-top:8px">Phụ phí dang cho quan ly duyet. Đơn chua hoan tat duoc cho den khi phu phi duoc xu ly.</p>
+    <% } %>
+  <% } %>
+
+  <% if (permissions.includes('surcharge.request') && order.status !== 'COMPLETED' && order.status !== 'CANCELLED') { %>
+    <form method="post" action="/app/sales/orders/<%= order.id %>/surcharges" class="grid grid-3" style="margin-top:12px">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field">
+        <label class="req" for="amount">Số tiền (VND)</label>
+        <input id="amount" name="amount" type="number" min="1" step="1" required>
+      </div>
+      <div class="field">
+        <label class="req" for="reason">Lý do</label>
+        <input id="reason" name="reason" type="text" required maxlength="2000">
+      </div>
+      <div class="field" style="align-self:end">
+        <button class="btn btn-sm" type="submit">Đề nghị phụ phí</button>
+      </div>
+    </form>
+  <% } %>
+</div>
+
+<div class="panel">
+  <h3>Lịch sử thao tác</h3>
+  <ul class="timeline">
+    <% for (const h of history) { %>
+      <li>
+        <strong><%= h.action %></strong>
+        <% if (h.reason) { %>· <%= h.reason %><% } %>
+        <div class="when"><%= helpers.fmtDateTime(h.created_at) %> · <%= h.actor_name || 'hệ thống' %></div>
+      </li>
+    <% } %>
+  </ul>
+</div>
+
+<% if (order.status !== 'CANCELLED' && order.status !== 'COMPLETED') { %>
+<div class="panel">
+  <h3>Hủy đơn</h3>
+  <p class="small muted">Chỉ hủy được đơn chưa bắt đầu thực hiện và chưa có khoản thu hiệu lực. Hủy sẽ giải phóng lịch đã giữ.</p>
+  <% if (permissions.includes('order.cancel')) { %>
+    <form method="post" action="/app/orders/<%= order.id %>/cancel" data-confirm="Hủy đơn nay?">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field">
+        <label class="req" for="cancel_reason">Lý do hủy</label>
+        <input id="cancel_reason" name="reason" type="text" required maxlength="2000">
+      </div>
+      <button class="btn btn-danger btn-sm" type="submit">Hủy đơn</button>
+    </form>
+  <% } else if (permissions.includes('order.cancel_request')) { %>
+    <form method="post" action="/app/sales/orders/<%= order.id %>/cancel-request">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field">
+        <label class="req" for="cancel_reason">Lý do đề nghị hủy</label>
+        <input id="cancel_reason" name="reason" type="text" required maxlength="2000">
+      </div>
+      <button class="btn btn-ghost btn-sm" type="submit">Gửi đề nghị hủy</button>
+    </form>
+  <% } %>
+</div>
+<% } %>
+
+<%- include('../partials/int-foot') %>

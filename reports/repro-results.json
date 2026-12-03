@@ -1,0 +1,70 @@
+{
+  "base": "http://127.0.0.1:3023",
+  "generated_at": "2026-11-25T07:06:17.307Z",
+  "db": "C:\\hocAI\\duancuoimonAI\\.tmp-repro\\data\\app.db",
+  "cases": [
+    {
+      "code": "AR-01",
+      "title": "Phieu xuat 2 dong cung mot lot_line_id, moi dong 7, ton 10",
+      "srs": "BR-11 / WHS-03 (SRS 02 §BR-11, SRS 08 NEG-12)",
+      "expected": "Dong thu 2 phai bi tu choi (hoac ca phieu bi chan), ton khong duoc am",
+      "actual": "HTTP 302, doc=POSTED, flash=Đã xác nhận phiếu, ton truoc=10, sau=-4",
+      "evidence": "doc #2: 2 dong, tat ca lot_line_id=1,1, tong xuat=14, ton kha dung=10, ton sau khi POST=-4 (IN=10, OUT=14)",
+      "verdict": "XAC NHAN LOI"
+    },
+    {
+      "code": "AR-02a",
+      "title": "Don thue dang HANDED_OVER (chua tra) nhung chuyen van tai cung xe van PICKED_UP duoc",
+      "srs": "BR-09 / NEG-06 (SRS 03 yeu cau du lieu \"trung lich voi mot don thue xe\")",
+      "expected": "Chuyen van tai bi chan khi xe dang duoc thue va chua nhan lai",
+      "actual": "HTTP 302, trip=PICKED_UP, rental=HANDED_OVER, flash=khong co",
+      "evidence": "cung xe id=3 (51C-333.33); booking thue IN_USE; assign truoc do=ASSIGNED; sau pickup trip=PICKED_UP, rental=HANDED_OVER",
+      "verdict": "XAC NHAN LOI"
+    },
+    {
+      "code": "AR-02b",
+      "title": "Chuyen van tai dang chay nhung van ban giao duoc cung xe cho don thue",
+      "srs": "BR-09 / NEG-06",
+      "expected": "Ban giao bi chan khi xe dang thuc hien chuyen van tai chua ket thuc",
+      "actual": "HTTP 302, rental=HANDED_OVER, trip=PICKED_UP, flash=khong co",
+      "evidence": "cung xe id=5 (51C-555.55); trip truoc handover=PICKED_UP; sau handover rental=HANDED_OVER/5, trip=PICKED_UP/5",
+      "verdict": "XAC NHAN LOI"
+    },
+    {
+      "code": "AR-03",
+      "title": "Gui lap cung mot phieu thu (CASH) tao 2 khoan thu POSTED",
+      "srs": "PAY-02 / NFR-05 (idempotency cho thao tac ghi tien)",
+      "expected": "Lan gui thu 2 phai duoc coi la lap va khong tao khoan thu moi (hoac bi tu choi)",
+      "actual": "HTTP 302 / 302, so khoan POSTED=2, da thu=1000000, flash lan 2=Đã ghi nhận khoản thu",
+      "evidence": "payments: TT-202611-0001:500000:POSTED | TT-202611-0002:500000:POSTED; doi chung BANK_TRANSFER trung reference: lan 2 HTTP 302, flash=Tham chieu &#34;FT-DUP-REPRO&#34; da duoc dung cho giao dich TT-202611-0003. Kiem tra lai truoc khi ghi moi, so ban ghi=1",
+      "verdict": "XAC NHAN LOI"
+    },
+    {
+      "code": "AR-04",
+      "title": "Da dao toan bo khoan thu nhung van bi chan huy don",
+      "srs": "BR-15 / NEG-19 (SRS 08)",
+      "expected": "Sau khi dao toan bo, thuc thu rong = 0 nen duoc phep huy don chua bat dau",
+      "actual": "HTTP 302, don=CONFIRMED, flash=Đơn đã có khoản thu hiệu lực, không thể hủy bằng quy trình chuẩn; thuc thu rong=0, tong POSTED (kieu assertCancellable)=1000000",
+      "evidence": "payments: TT-202611-0004:1000000:REVERSED | DT-202611-0001:1000000:POSTED(dao#4); doi chung don sach: HTTP 302, don=CANCELLED, flash=Da huy don",
+      "verdict": "XAC NHAN LOI"
+    },
+    {
+      "code": "EXTRA-1",
+      "title": "Gui nhu cau voi pickup_at khong hop le (\"abc\")",
+      "srs": "SRS 00 §5 (dinh dang thoi gian) + P1-2 (loi du lieu phai la 4xx, khong phai 500)",
+      "expected": "HTTP 400 kem thong bao truong pickup_at, khong tao yeu cau",
+      "actual": "HTTP 500 (loi may chu), tao duoc yeu cau=false",
+      "evidence": "src/routes/public.js:257 goi new Date(\"abc\").toISOString() -> RangeError -> 500",
+      "verdict": "XAC NHAN LOI"
+    },
+    {
+      "code": "EXTRA-2",
+      "title": "Tai khoan moi co must_change_password=1 van vao thang nghiep vu",
+      "srs": "ADM-02 (buoc doi mat khau lan dau)",
+      "expected": "Sau khi dang nhap bi chuyen toi man hinh doi mat khau, khong vao duoc trang nghiep vu",
+      "actual": "tao user HTTP 302 (flash=Đã tạo tài khoản), must_change=1, login HTTP 302 -> /app, GET /app/sales/requests = 200",
+      "evidence": "khong co route nao doc co must_change_password ngoai viec luu vao session (grep src/: chi schema.sql, auth.js:39, admin.js:77,162)",
+      "verdict": "XAC NHAN LOI"
+    }
+  ]
+}

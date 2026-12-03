@@ -1,0 +1,79 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <h1><%= customer ? 'Sửa khách hàng' : 'Thêm khách hàng' %></h1>
+</div>
+
+<% if (typeof error !== 'undefined' && error) { %>
+  <div class="flash flash-error"><%= error %></div>
+<% } %>
+
+<% if (dupes && dupes.length) { %>
+  <div class="panel">
+    <h3>Cảnh báo: thông tin liên hệ trùng hồ sơ có sẵn</h3>
+    <p class="small">Hệ thống không tự gộp hồ sơ. Chọn hồ sơ bên dưới, hoặc xác nhận tạo hồ sơ riêng và ghi lý do.</p>
+    <table>
+      <thead><tr><th>Mã</th><th>Tên</th><th>Điện thoại</th><th>Email</th><th></th></tr></thead>
+      <tbody>
+        <% for (const d of dupes) { %>
+          <tr>
+            <td class="mono"><%= d.code %></td>
+            <td><%= d.name %></td>
+            <td class="small"><%= d.phone %></td>
+            <td class="small"><%= d.email || '' %></td>
+            <td><a class="btn btn-sm btn-ghost" href="/app/sales/customers/<%= d.id %>">Dung hồ sơ nay</a></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+<% } %>
+
+<form method="post" action="<%= customer ? '/app/sales/customers/' + customer.id : '/app/sales/customers' %>" class="panel">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+
+  <div class="grid grid-2">
+    <div class="field">
+      <label class="req" for="type">Loại khách</label>
+      <select id="type" name="type" required>
+        <option value="INDIVIDUAL" <%= (customer ? customer.type : values.type) === 'INDIVIDUAL' ? 'selected' : '' %>>Cá nhân</option>
+        <option value="BUSINESS" <%= (customer ? customer.type : values.type) === 'BUSINESS' ? 'selected' : '' %>>Doanh nghiệp</option>
+      </select>
+    </div>
+    <div class="field">
+      <label class="req" for="name">Tên khách hàng / tổ chức</label>
+      <input id="name" name="name" type="text" required maxlength="200" value="<%= customer ? customer.name : (values.name || '') %>">
+    </div>
+    <div class="field">
+      <label class="req" for="contact_name">Người liên hệ</label>
+      <input id="contact_name" name="contact_name" type="text" required maxlength="200" value="<%= customer ? customer.contact_name : (values.contact_name || '') %>">
+    </div>
+    <div class="field">
+      <label class="req" for="phone">Điện thoại</label>
+      <input id="phone" name="phone" type="text" required maxlength="40" value="<%= customer ? customer.phone : (values.phone || '') %>">
+    </div>
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" name="email" type="email" maxlength="200" value="<%= customer ? (customer.email || '') : (values.email || '') %>">
+    </div>
+    <div class="field">
+      <label for="address">Địa chỉ</label>
+      <input id="address" name="address" type="text" maxlength="500" value="<%= customer ? (customer.address || '') : (values.address || '') %>">
+    </div>
+  </div>
+
+  <% if (dupes && dupes.length) { %>
+    <div class="field">
+      <label class="req" for="duplicate_reason">Lý do tạo hồ sơ riêng</label>
+      <input id="duplicate_reason" name="duplicate_reason" type="text" maxlength="500" value="<%= values.duplicate_reason || '' %>">
+      <input type="hidden" name="duplicate_ack" value="create">
+    </div>
+  <% } %>
+
+  <div class="btn-row">
+    <button class="btn" type="submit">Lưu</button>
+    <a class="btn btn-ghost" href="/app/sales/customers">Hủy</a>
+  </div>
+</form>
+
+<%- include('../partials/int-foot') %>

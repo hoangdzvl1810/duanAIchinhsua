@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title><%= title %></title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; padding: 40px; color: #222; }
+    .header { border-bottom: 2px solid #333; padding-bottom: 15px; margin-bottom: 25px; }
+    h1 { margin: 0 0 5px 0; font-size: 24px; }
+    .meta { font-size: 14px; color: #555; }
+    table { width: 100%; border-collapse: collapse; margin: 20px 0; }
+    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+    th { background: #f5f5f5; }
+    .text-right { text-align: right; }
+    .total-box { margin-top: 20px; text-align: right; font-size: 18px; font-weight: bold; }
+    .footer { margin-top: 40px; border-top: 1px solid #eee; padding-top: 15px; font-size: 13px; color: #666; }
+    @media print {
+      body { padding: 0; }
+      .no-print { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="no-print" style="margin-bottom: 20px;">
+    <button onclick="window.print()" style="padding: 8px 16px; cursor: pointer; font-size: 14px; background: #2563eb; color: #fff; border: none; border-radius: 4px;">In báo giá</button>
+    <a href="/app/sales/quotes/<%= quote.id %>/pdf" style="margin-left: 10px; text-decoration: none; padding: 8px 16px; background: #4b5563; color: #fff; border-radius: 4px; font-size: 14px;">Tải bản PDF</a>
+    <a href="/app/sales/quotes/<%= quote.id %>" style="margin-left: 10px; color: #2563eb; text-decoration: none;">&larr; Quay lại</a>
+  </div>
+
+  <div class="header">
+    <h1>CÔNG TY LOGISTICS OPS</h1>
+    <div class="meta">BÁO GIÁ DỊCH VỤ: <strong><%= quote.code %></strong> (Phiên bản: <%= quote.version %>)</div>
+    <div class="meta">Ngày phát hành: <%= helpers.fmtDate(quote.created_at) %> | Hiệu lực đến: <strong><%= helpers.fmtDate(quote.valid_until) %></strong></div>
+  </div>
+
+  <div style="margin-bottom: 20px;">
+    <strong>Khách hàng:</strong> <%= customer ? customer.name : 'Khách hàng' %><br>
+    <strong>Người liên hệ:</strong> <%= customer ? customer.contact_name : '' %><br>
+    <strong>Điện thoại:</strong> <%= customer ? customer.phone : '' %><br>
+    <strong>Email:</strong> <%= customer ? customer.email || 'N/A' : 'N/A' %>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width: 50px;">STT</th>
+        <th>Diễn giải chi phí</th>
+        <th class="text-right" style="width: 80px;">Số lượng</th>
+        <th class="text-right" style="width: 140px;">Đơn giá (VND)</th>
+        <th class="text-right" style="width: 160px;">Thành tiền (VND)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% for (const l of quote.lines) { %>
+        <tr>
+          <td><%= l.line_no %></td>
+          <td><%= l.description %></td>
+          <td class="text-right"><%= helpers.num(l.qty) %></td>
+          <td class="text-right"><%= helpers.money(l.unit_price) %></td>
+          <td class="text-right"><%= helpers.money(l.amount) %></td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+
+  <div class="total-box">
+    Tổng giá trị báo giá: <%= helpers.money(quote.total_amount) %> VND
+  </div>
+
+  <% if (quote.terms) { %>
+    <div style="margin-top: 30px;">
+      <strong>Điều khoản &amp; Ghi chú:</strong>
+      <p style="white-space: pre-line; margin-top: 5px; color: #444;"><%= quote.terms %></p>
+    </div>
+  <% } %>
+
+  <div class="footer">
+    Báo giá có giá trị pháp lý khi được xác nhận bằng văn bản hoặc kênh thông tin đã thỏa thuận theo quy định SRS.
+  </div>
+</body>
+</html>

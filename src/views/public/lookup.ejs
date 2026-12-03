@@ -1,0 +1,51 @@
+<%- include('../partials/pub-head') %>
+
+<h1>Tra cứu tiến độ</h1>
+<p class="muted small">Nhập mã hồ sơ và mã tra cứu đã được cấp khi gửi yêu cầu.</p>
+
+<% if (error) { %>
+  <div class="flash flash-error"><%= error %></div>
+<% } %>
+
+<form method="post" action="/tra-cuu" class="panel">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="field">
+    <label class="req" for="code">Mã yêu cầu hoặc mã đơn</label>
+    <input id="code" name="code" type="text" required maxlength="40" placeholder="YC-202611-0001">
+  </div>
+  <div class="field">
+    <label class="req" for="token">Mã tra cứu</label>
+    <input id="token" name="token" type="text" required maxlength="200">
+  </div>
+  <button class="btn" type="submit">Tra cứu</button>
+</form>
+
+<% if (result) { %>
+  <div class="panel">
+    <h2>Kết quả</h2>
+    <dl class="kv">
+      <dt>Mã yêu cầu</dt><dd class="mono"><%= result.request_code %></dd>
+      <dt>Loại dịch vụ</dt><dd><%= helpers.serviceLabel(result.service_type) %></dd>
+      <dt>Trạng thái yêu cầu</dt>
+      <dd><span class="badge badge-<%= helpers.statusTone(result.request_status) %>"><%= helpers.statusLabel(result.request_status) %></span></dd>
+      <% if (result.order_code) { %>
+        <dt>Mã đơn</dt><dd class="mono"><%= result.order_code %></dd>
+        <dt>Trạng thái đơn</dt>
+        <dd><span class="badge badge-<%= helpers.statusTone(result.order_status) %>"><%= helpers.statusLabel(result.order_status) %></span></dd>
+      <% } %>
+      <% if (result.detail_status) { %>
+        <dt>Tiến độ thực hiện</dt>
+        <dd><span class="badge badge-<%= helpers.statusTone(result.detail_status) %>"><%= helpers.statusLabel(result.detail_status) %></span></dd>
+      <% } %>
+    </dl>
+
+    <h3>Các mốc thời gian</h3>
+    <ul class="timeline">
+      <% for (const m of result.milestones) { %>
+        <li><%= m.label %><div class="when"><%= helpers.fmtDateTime(m.at) %></div></li>
+      <% } %>
+    </ul>
+  </div>
+<% } %>
+
+<%- include('../partials/pub-foot') %>

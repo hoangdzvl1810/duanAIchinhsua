@@ -1,0 +1,22 @@
+<%- include('../partials/pub-head') %>
+
+<div class="auth-box">
+  <h1>Đăng nhập nội bộ</h1>
+  <% if (error) { %><div class="flash flash-error"><%= error %></div><% } %>
+  <form method="post" action="/auth/login">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="next" value="<%= next %>">
+    <div class="field">
+      <label class="req" for="username">Tên đăng nhập</label>
+      <input id="username" name="username" type="text" required autocomplete="username" value="<%= username %>">
+    </div>
+    <div class="field">
+      <label class="req" for="password">Mật khẩu</label>
+      <input id="password" name="password" type="password" required autocomplete="current-password">
+    </div>
+    <button class="btn" type="submit" style="width:100%">Đăng nhập</button>
+  </form>
+  <p class="small muted" style="margin-top:14px">Không đăng ký tài khoản từ website. Liên hệ quản trị hệ thống nếu cần cấp quyền.</p>
+</div>
+
+<%- include('../partials/pub-foot') %>

@@ -1,0 +1,14 @@
+{
+  "suite": "npm-test",
+  "command": "npm test",
+  "cwd": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work",
+  "exitCode": 1,
+  "timedOut": false,
+  "durationSeconds": 66.392,
+  "stdout": "logs\\npm-test.stdout.log",
+  "stderr": "logs\\npm-test.stderr.log",
+  "dataDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\npm-test\\data",
+  "dbFile": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\npm-test\\data\\app.db",
+  "tempDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\npm-test\\tmp",
+  "aiEnabled": false
+}

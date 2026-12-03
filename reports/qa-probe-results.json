@@ -1,0 +1,271 @@
+{
+  "ranAt": "2026-12-03T08:24:34.004Z",
+  "base": "server tam (createApp + DB tam)",
+  "total": 29,
+  "pass": 29,
+  "knownGap": 0,
+  "fail": 0,
+  "results": [
+    {
+      "id": "CSRF-01",
+      "requirement": "NFR-12",
+      "description": "POST thieu _csrf phai bi tu choi 403",
+      "status": "PASS",
+      "detail": "HTTP 403",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "CSRF-02",
+      "requirement": "NFR-12",
+      "description": "Header x-test-bypass-csrf KHONG duoc bo qua CSRF ngoai production",
+      "status": "PASS",
+      "detail": "HTTP 403",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "BR-15-CANCEL",
+      "requirement": "SAL-09 / BR-15",
+      "description": "MGR huy duoc don qua nut \"Huy don\" cua order-detail (POST /app/orders/:id/cancel)",
+      "status": "PASS",
+      "detail": "don #1 -> CANCELLED",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "SAL-08-DECIDE",
+      "requirement": "SAL-08 / surcharge.decide",
+      "description": "MGR duyet duoc phu phi PENDING qua HTTP (hien khong co route/UI nao)",
+      "status": "PASS",
+      "detail": "duyet qua /app/orders/2/surcharges/1/decide",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "TRN-03-PICKUP-NOTE",
+      "requirement": "TRN-03 / BR-17",
+      "description": "Ghi chu nhan hang phai vao audit, khong duoc thanh \"[object Object]\"",
+      "status": "PASS",
+      "detail": "audit reason dung",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "NFR-10-DATE-FIN",
+      "requirement": "NFR-10 / PAY-02",
+      "description": "FIN gui occurred_at rong phai la 400/422, khong phai 500",
+      "status": "PASS",
+      "detail": "HTTP 400",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "NFR-10-DATE-ADMIN",
+      "requirement": "NFR-10 / ADM-04",
+      "description": "ADM loc audit voi ?from=khong-phai-ngay phai la 400, khong phai 500",
+      "status": "PASS",
+      "detail": "HTTP 400",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "NFR-10-DATE-ASSIGN",
+      "requirement": "NFR-10 / TRN-02",
+      "description": "DSP phan cong voi start_at rong phai la 400, khong phai 500",
+      "status": "PASS",
+      "detail": "HTTP 400",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "CTRL-DATE-WH",
+      "requirement": "NFR-10 / WHS-02",
+      "description": "Doi chieu: WHS gui occurred_at rong da duoc xu ly (khong 500)",
+      "status": "PASS",
+      "detail": "HTTP 302",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "NFR-12-XSS-CMS",
+      "requirement": "NFR-12 / PUB-05",
+      "description": "Noi dung CMS co <script> khong duoc thuc thi tren website cong khai",
+      "status": "PASS",
+      "detail": "khong thuc thi script",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "NFR-03-LOOKUP-SUCCESS",
+      "requirement": "NFR-03 / PUB-04",
+      "description": "10 lan tra cuu THANH CONG khong duoc tinh vao han muc 10 lan that bai",
+      "status": "PASS",
+      "detail": "11/11 lan tra cuu thanh cong deu HTTP 200",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "NFR-07-EVID-CSRF",
+      "requirement": "NFR-07 / RNT-03",
+      "description": "DSP tai bang chung bang form multipart that (co _csrf) phai luu duoc tep",
+      "status": "PASS",
+      "detail": "da luu tep bang chung",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "NFR-07-EVID-SAL",
+      "requirement": "NFR-07 / NFR-01",
+      "description": "SAL khong co quyen tai bang chung giai doan HANDOVER (403)",
+      "status": "PASS",
+      "detail": "HTTP 403, khong luu tep",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "NFR-01-SAL-WH-POST",
+      "requirement": "NFR-01 / ADM-02",
+      "description": "SAL khong duoc xac nhan phieu kho (403)",
+      "status": "PASS",
+      "detail": "HTTP 403",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "NFR-01-FIN-ASSIGN",
+      "requirement": "NFR-01 / ADM-02",
+      "description": "FIN khong duoc phan cong xe (403)",
+      "status": "PASS",
+      "detail": "HTTP 403",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "NFR-01-GST-API",
+      "requirement": "NFR-01 / ADM-01",
+      "description": "Chua dang nhap khong doc duoc API noi bo (401/302 login)",
+      "status": "PASS",
+      "detail": "HTTP 401",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "SAL-04-PRICE-GARBAGE",
+      "requirement": "SAL-04 / BR-03",
+      "description": "Don gia khong phai so phai bi tu choi, khong duoc am tham thanh 0",
+      "status": "PASS",
+      "detail": "HTTP 400",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "SAL-04-UPDATE-EXPIRED",
+      "requirement": "SAL-04 / BR-04",
+      "description": "Sua bao gia DRAFT voi valid_until da qua phai bi tu choi (giong createDraft)",
+      "status": "PASS",
+      "detail": "HTTP 400",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "SAL-01-UPDATE-TYPE",
+      "requirement": "SAL-01",
+      "description": "Sua ho so khach hang phai luu duoc loai khach (INDIVIDUAL -> BUSINESS)",
+      "status": "PASS",
+      "detail": "type = BUSINESS",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "ADM-03-CATALOG",
+      "requirement": "ADM-03",
+      "description": "ADM phai co man hinh quan ly danh muc dung chung (catalog.manage)",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "ADM-06-CSV-EXPORT",
+      "requirement": "ADM-06",
+      "description": "Xuat CSV: dung dinh dang tep va vo hieu hoa cong thuc Excel",
+      "status": "PASS",
+      "detail": "CSV co BOM, escape cong thuc",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "ERR-PAGE-RENDER",
+      "requirement": "NFR-10 / PUB-01",
+      "description": "Trang 404 phai render giao dien loi cua ung dung, khong lo include/stack",
+      "status": "PASS",
+      "detail": "HTTP 404 + giao dien loi dung",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "NFR-10-NO-STACK",
+      "requirement": "NFR-10 / ADM-04",
+      "description": "Trang loi (4xx/5xx) phai hien giao dien loi chung, khong lo stack trace/duong dan tuyet doi",
+      "status": "PASS",
+      "detail": "HTTP 400 + trang loi chung, khong stack",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "NFR-12-XSS-ENTITY",
+      "requirement": "NFR-12 / PUB-05",
+      "description": "CMS khong duoc luu href ma trinh duyet decode thanh \"javascript:\"",
+      "status": "PASS",
+      "detail": "26 href da kiem, khong co javascript:",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "CSRF-03",
+      "requirement": "NFR-12 / P0-1",
+      "description": "POST thuong (khong phai upload) van bi chan khi thieu _csrf",
+      "status": "PASS",
+      "detail": "HTTP 403, khong tao du lieu",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "AUTHZ-CANCEL-NEG",
+      "requirement": "NFR-01 / SAL-09",
+      "description": "SAL va DSP khong duoc huy don (403, don khong doi)",
+      "status": "PASS",
+      "detail": "sal -> 403, dsp -> 403; don van CONFIRMED",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "AUTHZ-DECIDE-NEG",
+      "requirement": "NFR-01 / SAL-08",
+      "description": "SAL va DSP khong duoc duyet phu phi (403, van PENDING)",
+      "status": "PASS",
+      "detail": "sal -> 403, dsp -> 403; phu phi van PENDING",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "CTRL-PUBLIC-SEED",
+      "requirement": "PUB-01 / NFR-12",
+      "description": "Sau khi sanitize, trang cong khai van 200 va giu <br>, link, noi dung",
+      "status": "PASS",
+      "detail": "3 trang 200, giu <br>/link/noi dung",
+      "error": null,
+      "gap": null
+    },
+    {
+      "id": "ADM-04-DAY-FILTER",
+      "requirement": "ADM-04 / NFR-10",
+      "description": "Loc audit from=to=hom-nay phai tra ban ghi trong ngay (khong cat tai 00:00 UTC)",
+      "status": "PASS",
+      "detail": "from=to=2026-12-03 co ban ghi",
+      "error": null,
+      "gap": null
+    }
+  ]
+}

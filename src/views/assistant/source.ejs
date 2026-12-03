@@ -1,0 +1,28 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <div>
+    <h1>Nguồn trích dẫn <span class="mono"><%= chunk.doc_code %></span> · v<%= chunk.doc_version %></h1>
+    <div class="sub">
+      <%= chunk.doc_title %> · <%= chunk.section_ref %> ·
+      <span class="badge badge-<%= chunk.doc_status === 'ACTIVE' ? 'ok' : 'muted' %>"><%= chunk.doc_status %></span>
+    </div>
+  </div>
+  <a href="/app/assistant" class="btn btn-ghost btn-sm">← Quay lại Trợ lý AI</a>
+</div>
+
+<div class="panel">
+  <dl class="kv" style="margin-bottom:14px">
+    <dt>Mã tài liệu</dt><dd class="mono"><%= chunk.doc_code %></dd>
+    <dt>Phiên bản</dt><dd class="mono">v<%= chunk.doc_version %> (<%= chunk.doc_status %>)</dd>
+    <dt>Ngày hiệu lực</dt><dd><%= chunk.effective_date %></dd>
+    <dt>Phân loại quyền</dt><dd class="mono"><%= chunk.classification %></dd>
+    <dt>Tham chiếu SRS</dt><dd class="mono"><%= chunk.srs_refs || '—' %></dd>
+    <dt>Tệp nguồn</dt><dd class="mono"><%= chunk.source_path %></dd>
+  </dl>
+
+  <h3><%= chunk.heading %></h3>
+  <div class="ai-source-body"><pre class="ai-pre"><%= chunk.content %></pre></div>
+</div>
+
+<%- include('../partials/int-foot') %>

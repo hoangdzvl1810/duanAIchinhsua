@@ -1,0 +1,178 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <div>
+    <h1>Hồ sơ thuê <span class="mono"><%= rental.order.code %></span></h1>
+    <div class="sub">
+      <span class="badge badge-<%= helpers.statusTone(rental.status) %>"><%= helpers.statusLabel(rental.status) %></span>
+      <% if (overdue) { %><span class="badge badge-bad">Quá hạn trả</span><% } %>
+      <% if (lateHours > 0) { %><span class="badge badge-warn">Trả muộn <%= lateHours.toFixed(1) %> gio</span><% } %>
+    </div>
+  </div>
+  <a class="btn btn-ghost" href="/app/sales/orders/<%= rental.order_id %>">Mở đơn</a>
+</div>
+
+<div class="grid grid-2">
+  <div class="panel">
+    <h3>Kỳ thuê</h3>
+    <dl class="kv">
+      <dt>Xe</dt><dd><%= rental.vehicle_plate ? rental.vehicle_plate + ' · ' + helpers.num(rental.vehicle_capacity) + ' kg' : '—' %></dd>
+      <dt>Bắt đầu</dt><dd><%= helpers.fmtDateTime(rental.period_start) %></dd>
+      <dt>Kết thúc</dt><dd><%= helpers.fmtDateTime(rental.period_end) %></dd>
+    </dl>
+  </div>
+
+  <div class="panel">
+    <h3>Biên bản</h3>
+    <dl class="kv">
+      <dt>Bàn giao</dt><dd><%= rental.handover_at ? helpers.fmtDateTime(rental.handover_at) : '—' %></dd>
+      <dt>Người nhận</dt><dd><%= rental.handover_person || '—' %></dd>
+      <dt>Km giao</dt><dd><%= rental.handover_km !== null ? helpers.num(rental.handover_km) : '—' %></dd>
+      <dt>Tình trạng giao</dt><dd><%= rental.handover_condition || '—' %></dd>
+      <dt>Nhận lại</dt><dd><%= rental.return_at ? helpers.fmtDateTime(rental.return_at) : '—' %></dd>
+      <dt>Người trả</dt><dd><%= rental.return_person || '—' %></dd>
+      <dt>Km trả</dt><dd><%= rental.return_km !== null ? helpers.num(rental.return_km) : '—' %></dd>
+      <dt>Tình trạng trả</dt><dd><%= rental.return_condition || '—' %></dd>
+    </dl>
+    <% if (evidence.length) { %>
+      <p class="small muted" style="margin-top:8px">Tệp đính kèm:</p>
+      <ul class="small">
+        <% for (const e of evidence) { %>
+          <li>
+            <a href="/app/evidence/<%= e.id %>/download" target="_blank" rel="noopener"><%= e.original_name %></a>
+            <span class="muted">(<%= e.phase %>)</span>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+
+    <% if (!['COMPLETED','CANCELLED'].includes(rental.status)) { %>
+      <form method="post" action="/app/rentals/<%= rental.id %>/evidence" enctype="multipart/form-data" style="margin-top:10px">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field">
+          <label class="req" for="ev_phase">Giai đoạn</label>
+          <select id="ev_phase" name="phase">
+            <option value="HANDOVER" <%= rental.status === 'RESERVED' ? 'selected' : '' %>>Biên bản bàn giao</option>
+            <option value="RETURN" <%= rental.status === 'HANDED_OVER' ? 'selected' : '' %>>Biên bản nhận lại</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="req" for="ev_file">Tệp (PDF/JPG/PNG, tối đa 5 MB)</label>
+          <input id="ev_file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png" required>
+        </div>
+        <button class="btn btn-sm" type="submit">Tải lên</button>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<% if (rental.status === 'UNASSIGNED' && permissions.includes('rental.reserve')) { %>
+<div class="panel">
+  <h3>Giữ xe</h3>
+  <% if (eligible.length === 0) { %>
+    <p class="muted small">Không có xe đủ điều kiện trong khoảng này.</p>
+  <% } else { %>
+    <form method="post" action="/app/dispatch/rentals/<%= rental.id %>/reserve" class="grid grid-2">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field">
+        <label class="req" for="vehicle_id">Xe đủ điều kiện</label>
+        <select id="vehicle_id" name="vehicle_id" required>
+          <% for (const v of eligible) { %>
+            <option value="<%= v.id %>"><%= v.plate %> · <%= v.type %> · <%= helpers.num(v.capacity_kg) %> kg</option>
+          <% } %>
+        </select>
+        <div class="hint">Chỉ hiển thị xe ACTIVE và không chồng lịch thuê lẫn lịch vận tải.</div>
+      </div>
+      <div class="field">
+        <label class="req">Bắt đầu</label>
+        <input name="start_at" type="datetime-local" required value="<%= helpers.toLocalInput(rental.period_start) %>">
+      </div>
+      <div class="field">
+        <label class="req">Kết thúc</label>
+        <input name="end_at" type="datetime-local" required value="<%= helpers.toLocalInput(rental.period_end) %>">
+      </div>
+      <div class="field" style="align-self:end">
+        <button class="btn" type="submit">Giữ xe</button>
+      </div>
+    </form>
+  <% } %>
+</div>
+<% } %>
+
+<% if (rental.status === 'RESERVED' && permissions.includes('rental.reserve')) { %>
+<div class="panel">
+  <h3>Đổi xe / khung giờ</h3>
+  <form method="post" action="/app/dispatch/rentals/<%= rental.id %>/change" class="grid grid-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field">
+      <label class="req" for="cv">Xe</label>
+      <select id="cv" name="vehicle_id" required>
+        <% for (const v of eligible) { %>
+          <option value="<%= v.id %>" <%= rental.vehicle_id === v.id ? 'selected' : '' %>><%= v.plate %> · <%= helpers.num(v.capacity_kg) %> kg</option>
+        <% } %>
+      </select>
+    </div>
+    <div class="field"><label class="req">Bắt đầu</label><input name="start_at" type="datetime-local" required value="<%= helpers.toLocalInput(rental.period_start) %>"></div>
+    <div class="field"><label class="req">Kết thúc</label><input name="end_at" type="datetime-local" required value="<%= helpers.toLocalInput(rental.period_end) %>"></div>
+    <div class="field"><label class="req" for="reason">Lý do</label><input id="reason" name="reason" type="text" required maxlength="2000"></div>
+    <div class="field" style="grid-column: span 2"><label>Ghi chú trao đổi với khách</label><input name="customer_note" type="text" maxlength="2000"></div>
+    <div class="field" style="align-self:end"><button class="btn" type="submit">Đổi</button></div>
+  </form>
+
+  <details style="margin-top:12px">
+    <summary>Bỏ giữ xe</summary>
+    <form method="post" action="/app/dispatch/rentals/<%= rental.id %>/release">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field"><label class="req">Lý do</label><input name="reason" type="text" required maxlength="2000"></div>
+      <button class="btn btn-ghost btn-sm" type="submit">Bỏ giữ</button>
+    </form>
+    <p class="small muted">Bỏ giữ không hủy đơn. Muốn hủy đơn phải theo quy trình hủy.</p>
+  </details>
+</div>
+<% } %>
+
+<% if (rental.status === 'RESERVED' && permissions.includes('rental.handover')) { %>
+<div class="panel">
+  <h3>Biên bản bàn giao</h3>
+  <form method="post" action="/app/dispatch/rentals/<%= rental.id %>/handover" class="grid grid-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field"><label class="req">Thời điểm</label><input name="occurred_at" type="datetime-local" required></div>
+    <div class="field"><label class="req">Người nhận xe</label><input name="person" type="text" required maxlength="200"></div>
+    <div class="field"><label class="req">Số km</label><input name="km" type="number" min="0" step="1" required></div>
+    <div class="field"><label class="req">Tình trạng thân xe</label><input name="condition" type="text" required maxlength="500"></div>
+    <div class="field"><label>Nhiên liệu</label><input name="fuel" type="text" maxlength="100"></div>
+    <div class="field"><label>Phụ kiện</label><input name="accessories" type="text" maxlength="1000"></div>
+    <div class="field" style="align-self:end"><button class="btn" type="submit">Xác nhận bàn giao</button></div>
+  </form>
+</div>
+<% } %>
+
+<% if (rental.status === 'HANDED_OVER' && permissions.includes('rental.return')) { %>
+<div class="panel">
+  <h3>Ghi nhận trả xe</h3>
+  <form method="post" action="/app/dispatch/rentals/<%= rental.id %>/return" class="grid grid-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field"><label class="req">Thời điểm trả</label><input name="occurred_at" type="datetime-local" required></div>
+    <div class="field"><label class="req">Người trả</label><input name="person" type="text" required maxlength="200"></div>
+    <div class="field"><label class="req">Số km khi trả</label><input name="km" type="number" min="<%= rental.handover_km || 0 %>" step="1" required></div>
+    <div class="field"><label class="req">Tình trạng khi trả</label><input name="condition" type="text" required maxlength="500"></div>
+    <div class="field"><label>Nhiên liệu</label><input name="fuel" type="text" maxlength="100"></div>
+    <div class="field"><label>Phụ kiện</label><input name="accessories" type="text" maxlength="1000"></div>
+    <div class="field" style="align-self:end"><button class="btn" type="submit">Xác nhận trả xe</button></div>
+  </form>
+  <p class="small muted">Kilomet trả không được nhỏ hơn kilomet giao. Trả muộn chỉ hiển thị số giờ vượt, không tự tính tiền phạt.</p>
+</div>
+<% } %>
+
+<% if (rental.status === 'RETURNED' && permissions.includes('rental.complete')) { %>
+<div class="panel">
+  <h3>Hoàn tất hồ sơ</h3>
+  <form method="post" action="/app/dispatch/rentals/<%= rental.id %>/complete">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <button class="btn btn-ok" type="submit">Hoàn tất</button>
+  </form>
+  <p class="small muted">Cần đủ hai biên bản và không còn phụ phí PENDING.</p>
+</div>
+<% } %>
+
+<%- include('../partials/int-foot') %>

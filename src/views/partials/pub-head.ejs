@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · <%= appName %></title>
+  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="/assets/app.css?v=<%= typeof assetVer !== 'undefined' ? assetVer : '20261125a' %>">
+</head>
+<body class="public">
+<%- include('pub-nav') %>
+<% if (typeof fullBleed !== 'undefined' && fullBleed) { %>
+<main class="pub-main">
+  <% if (typeof flash !== 'undefined' && flash && flash.length) { %>
+    <div class="pub-wrap pub-flash-wrap"><%- include('flash') %></div>
+  <% } %>
+<% } else { %>
+<main class="pub-wrap">
+  <%- include('flash') %>
+<% } %>

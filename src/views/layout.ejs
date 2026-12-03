@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · <%= appName %></title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body class="<%= typeof layoutClass !== 'undefined' ? layoutClass : '' %>">
+<%- include('partials/nav') %>
+<main class="wrap">
+  <%- include('partials/flash') %>
+  <%- body %>
+</main>
+<script src="/assets/app.js" defer></script>
+</body>
+</html>

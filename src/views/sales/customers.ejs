@@ -1,0 +1,54 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <div>
+    <h1>Khách hàng</h1>
+    <div class="sub"><%= total %> hồ sơ</div>
+  </div>
+  <% if (permissions.includes('customer.write')) { %>
+    <a class="btn" href="/app/sales/customers/new">+ Thêm khách hàng</a>
+  <% } %>
+</div>
+
+<form method="get" class="filters">
+  <div class="field">
+    <label for="q">Tìm kiếm</label>
+    <input id="q" name="q" type="text" value="<%= q %>" placeholder="Tên, mã, điện thoại">
+  </div>
+  <div class="field">
+    <label for="status">Trạng thái</label>
+    <select id="status" name="status">
+      <option value="">Tất cả</option>
+      <option value="ACTIVE" <%= status === 'ACTIVE' ? 'selected' : '' %>>Hoạt động</option>
+      <option value="INACTIVE" <%= status === 'INACTIVE' ? 'selected' : '' %>>Ngừng hoạt động</option>
+    </select>
+  </div>
+  <button class="btn btn-ghost" type="submit">Lọc</button>
+</form>
+
+<div class="panel panel-tight">
+  <table>
+    <thead>
+      <tr><th>Mã</th><th>Tên</th><th>Loại</th><th>Liên hệ</th><th>Điện thoại</th><th>Trạng thái</th></tr>
+    </thead>
+    <tbody>
+      <% for (const c of rows) { %>
+        <tr>
+          <td class="mono"><a href="/app/sales/customers/<%= c.id %>"><%= c.code %></a></td>
+          <td><%= c.name %></td>
+          <td class="small muted"><%= c.type === 'BUSINESS' ? 'Doanh nghiệp' : 'Cá nhân' %></td>
+          <td class="small"><%= c.contact_name %></td>
+          <td class="small"><%= c.phone %></td>
+          <td><span class="badge badge-<%= helpers.statusTone(c.status) %>"><%= helpers.statusLabel(c.status) %></span></td>
+        </tr>
+      <% } %>
+      <% if (rows.length === 0) { %>
+        <tr><td colspan="6" class="muted">Không có hồ sơ nào.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/pager') %>
+
+<%- include('../partials/int-foot') %>

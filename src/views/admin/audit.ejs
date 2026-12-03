@@ -1,0 +1,67 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <h1>Lịch sử thao tác</h1>
+  <div class="sub">Audit nghiệp vụ; không có UI/API sửa hoặc xóa</div>
+</div>
+
+<form method="get" class="filters">
+  <div class="field">
+    <label for="entity_type">Đối tượng</label>
+    <select id="entity_type" name="entity_type">
+      <option value="">Tất cả</option>
+      <% for (const t of types) { %>
+        <option value="<%= t %>" <%= filters.entityType === t ? 'selected' : '' %>><%= t %></option>
+      <% } %>
+    </select>
+  </div>
+  <div class="field">
+    <label for="entity_id">Mã đối tượng</label>
+    <input id="entity_id" name="entity_id" type="text" value="<%= filters.entityId || '' %>">
+  </div>
+  <div class="field">
+    <label for="action">Hành động</label>
+    <select id="action" name="action">
+      <option value="">Tất cả</option>
+      <% for (const a of actions) { %>
+        <option value="<%= a %>" <%= filters.action === a ? 'selected' : '' %>><%= a %></option>
+      <% } %>
+    </select>
+  </div>
+  <div class="field">
+    <label for="actor_id">Người thực hiện</label>
+    <select id="actor_id" name="actor_id">
+      <option value="">Tất cả</option>
+      <% for (const u of users) { %>
+        <option value="<%= u.id %>" <%= filters.actorId === u.id ? 'selected' : '' %>><%= u.display_name %></option>
+      <% } %>
+    </select>
+  </div>
+  <button class="btn btn-ghost" type="submit">Lọc</button>
+</form>
+
+<div class="panel panel-tight">
+  <table>
+    <thead><tr><th>Thời gian</th><th>Đối tượng</th><th>Hành động</th><th>Người thực hiện</th><th>Trước</th><th>Sau</th><th>Lý do</th></tr></thead>
+    <tbody>
+      <% for (const r of rows) { %>
+        <tr>
+          <td class="small nowrap"><%= helpers.fmtDateTime(r.created_at) %></td>
+          <td class="small mono"><%= r.entity_type %>#<%= r.entity_id %></td>
+          <td class="small"><strong><%= r.action %></strong></td>
+          <td class="small"><%= r.actor_name || '—' %></td>
+          <td class="small mono muted" style="max-width:220px;word-break:break-all"><%= r.before_json || '' %></td>
+          <td class="small mono muted" style="max-width:220px;word-break:break-all"><%= r.after_json || '' %></td>
+          <td class="small"><%= r.reason || '' %></td>
+        </tr>
+      <% } %>
+      <% if (rows.length === 0) { %>
+        <tr><td colspan="7" class="muted">Không có bản ghi nào.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/pager') %>
+
+<%- include('../partials/int-foot') %>

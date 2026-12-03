@@ -1,0 +1,69 @@
+{
+  "generated_at": "2026-11-25T02:12:51.506Z",
+  "items": [
+    {
+      "code": "ADM-03",
+      "desc": "Man hinh quan ly danh muc dung chung (loai xe, don vi dem)",
+      "expected": "Co route/trang danh muc",
+      "actual": "HTTP 404",
+      "pass": false,
+      "evidence": "GET /app/admin/catalog -> 404"
+    },
+    {
+      "code": "ADM-06",
+      "desc": "SAL (co quyen report.export) xuat CSV danh sach don",
+      "expected": "HTTP 200 text/csv",
+      "actual": "HTTP 403",
+      "pass": false,
+      "evidence": "GET /app/admin/export?kind=orders -> 403"
+    },
+    {
+      "code": "ADM-05",
+      "desc": "SAL (co dashboard.read) mo danh sach chi tiet tu dashboard",
+      "expected": "HTTP 200",
+      "actual": "HTTP 403",
+      "pass": false,
+      "evidence": "GET /app/admin/dashboard-detail -> 403"
+    },
+    {
+      "code": "WHS-04/NFR-01",
+      "desc": "WHS khong duoc mo quyen xem toan bo danh sach khach hang",
+      "expected": "Bi tu choi (403/404)",
+      "actual": "HTTP 200",
+      "pass": false,
+      "evidence": "GET /app/sales/customers as WHS -> 200"
+    },
+    {
+      "code": "ADM-02/NEG-22",
+      "desc": "Dat lai mat khau -> phien dang ton tai mat quyen ngay",
+      "expected": "Phien cu bi tu choi (302 ve login)",
+      "actual": "truoc=200, sau=200",
+      "pass": false,
+      "evidence": "reset HTTP 302; phien cu van dung duoc: true"
+    },
+    {
+      "code": "ADM-02",
+      "desc": "Tai khoan moi (must_change_password=1) bi buoc doi mat khau truoc khi dung",
+      "expected": "Chan truy cap, yeu cau doi mat khau",
+      "actual": "must_change=1, login=302, vao /app/sales/requests=200",
+      "pass": false,
+      "evidence": "Neu van vao duoc trang nghiep vu => khong bat buoc doi mat khau"
+    },
+    {
+      "code": "SRS00§5",
+      "desc": "Gui nhu cau voi thoi diem lay hang 30 ngay trong qua khu",
+      "expected": "Bi tu choi (400), khong tao yeu cau",
+      "actual": "HTTP 200, tao duoc yeu cau=true",
+      "pass": false,
+      "evidence": "Neu tao duoc => thieu kiem tra \"hien tai/tuong lai\""
+    },
+    {
+      "code": "NFR-02",
+      "desc": "Secret khong nam trong ma nguon",
+      "expected": "Khong co secret mac dinh trong repo",
+      "actual": "co fallback secret trong src/app.js=true",
+      "pass": false,
+      "evidence": "src/app.js dung 'dev-only-secret-change-in-production' khi thieu env"
+    }
+  ]
+}

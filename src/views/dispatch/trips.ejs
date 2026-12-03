@@ -1,0 +1,53 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <div>
+    <h1>Chuyến vận tải</h1>
+    <div class="sub">Một đơn vận tải có một chuyến</div>
+  </div>
+</div>
+
+<form method="get" class="filters">
+  <div class="field">
+    <label for="status">Trạng thái</label>
+    <select id="status" name="status">
+      <option value="">Tất cả</option>
+      <% for (const s of ['UNASSIGNED','ASSIGNED','PICKED_UP','IN_TRANSIT','DELIVERED','COMPLETED','CANCELLED']) { %>
+        <option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= helpers.statusLabel(s) %></option>
+      <% } %>
+    </select>
+  </div>
+  <button class="btn btn-ghost" type="submit">Lọc</button>
+</form>
+
+<div class="panel panel-tight">
+  <table>
+    <thead>
+      <tr><th>Đơn</th><th>Khách hàng</th><th>Tuyến</th><th class="num">Kg</th><th>Lịch</th><th>Xe</th><th>Tài xế</th><th>Trạng thái</th></tr>
+    </thead>
+    <tbody>
+      <% for (const t of trips) { %>
+        <tr>
+          <td class="mono"><a href="/app/dispatch/trips/<%= t.id %>"><%= t.order_code %></a></td>
+          <td class="small"><%= t.customer_name %></td>
+          <td class="small muted"><%= t.pickup_address %> → <%= t.delivery_address %></td>
+          <td class="num"><%= helpers.num(t.weight_kg) %></td>
+          <td class="small nowrap"><%= helpers.fmtDateTime(t.planned_start) %></td>
+          <td class="small"><%= t.plate || '—' %></td>
+          <td class="small"><%= t.driver_name || '—' %></td>
+          <td>
+            <span class="badge badge-<%= helpers.statusTone(t.status) %>"><%= helpers.statusLabel(t.status) %></span>
+            <% if (t.overdue) { %><span class="badge badge-bad">Quá hạn</span><% } %>
+          </td>
+        </tr>
+      <% } %>
+      <% if (trips.length === 0) { %>
+        <tr><td colspan="8" class="muted">Không có chuyến nào.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/pager') %>
+
+<%- include('../partials/int-foot') %>

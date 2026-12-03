@@ -1,0 +1,12 @@
+# Kiểm tra tác động trước khi chạy
+
+- Chỉ dùng mã trong `work`; không đọc/sử dụng `data` gốc. Không npm install, không seed/reset sản phẩm, không browser.
+- Đã đọc `package.json`, `frontend/package.json`, `tests/run.js`, `tests/harness.js`, `tests/ai_stage2.js`, Python unittest, `src/db/index.js`, gateway/client AI, cấu hình frontend, hai script được chỉ định; rà soát các thao tác spawn/listen/write/temp/network trong test.
+- `npm test`: runner domain + regression và AI integration; DB mới qua harness. `os.tmpdir()` được chuyển vào `work/foundation-state/npm-test/tmp`; report trong `work/reports`. AI integration tự mở HTTP/Python loopback port ngẫu nhiên và dọn trong finally; không server lâu dài. Kill switch AI=0 có thể làm test vốn kỳ vọng AI enabled thất bại; không đánh đồng với lỗi sản phẩm.
+- `npm run test:py`: bốn unittest, fixture tài liệu trong bản sao; test HTTP dùng loopback port 0, shutdown/join trong finally. Gateway remote bị disable, URL/key bị xóa.
+- Frontend typecheck không emit; build emit `work/frontend/dist` và tsbuildinfo. Vite mặc định ghi `.vite-temp` vào node_modules là junction ra ngoài work: vì vậy thêm `-- --configLoader runner` vào npm build, không đổi source/package. Loader này đã kiểm tra có trong Vite cài sẵn. Không cài dependencies.
+- `qa-probe.js`: server tạm loopback port 0, seed fixture DB mới, upload test vào DATA_DIR tạm, report `work/reports/qa-probe-results.json`; tự close server rồi exit. Script tự đổi DATA_DIR qua tmpdir, vì thế TMP/TEMP đều trỏ vào suite riêng trong work. DB_FILE vẫn riêng, harness mở DB tạm riêng.
+- `test-name-norm.js`: mở DB mặc định, migrate, tạo/sửa/xóa khách hàng test; dùng DB_FILE riêng mới tinh, không seed dữ liệu gốc. Script giả định actor SAL id=1 và khách hàng ASCII Minh Phat đã tồn tại: có thể lỗi fixture trên DB mới, phải báo đúng, không sửa sản phẩm.
+- Không chạy/không in nội dung `scripts/test-agent-az.js` vì port/gateway cố định và credential hardcode đã được cảnh báo.
+- Mỗi command dùng DATA_DIR/DB_FILE/TEMP/TMP và npm cache riêng trong work, AI_ENABLED=0, AI_PYTHON_ENABLED=0, URL off, các feature AI=0, gateway URL/key trống; bỏ proxy/credential API phổ biến và NODE_OPTIONS/PYTHONPATH kế thừa. npm offline, audit/update notifier/fund off. Python không ghi pycache. Không tải từ remote.
+- Stdout/stderr nguyên bản được chuyển vào hai file log; command/cwd/exitCode/duration/isolation trong `.command.json`. Timeout 240s mỗi command và taskkill cây con nếu timeout.

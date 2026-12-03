@@ -1,0 +1,449 @@
+{
+  "ranAt": "2026-12-03T08:22:11.802Z",
+  "durationSeconds": 77.9,
+  "total": 55,
+  "pass": 55,
+  "fail": 0,
+  "results": [
+    {
+      "id": "E2E-01",
+      "requirement": "PUB-01..04, SAL-01..07, TRN-01..04, PAY-01/02/04, ADM-04/05",
+      "description": "Yeu cau van tai 1.200 kg -> bao gia 2.000.000 -> phan xe 2.000 kg -> giao hang -> thu 2 lan",
+      "status": "PASS",
+      "error": null,
+      "detail": "Don DH-202612-0001: COMPLETED truoc khi PAID, cuoi cung PAID, con phai thu 0"
+    },
+    {
+      "id": "E2E-02",
+      "requirement": "PUB-02/03, SAL-02/04/05/06/07/08, TRN-01, RNT-01..05, PAY-01/02/04",
+      "description": "Thue xe 3.000.000 -> giu xe -> ban giao -> qua han chua tra -> tra muon + phu phi 300.000 -> thu 3.300.000",
+      "status": "PASS",
+      "error": null,
+      "detail": "Tra muon 3.0 gio, phu phi 300.000 chi vao phai thu sau khi MGR duyet"
+    },
+    {
+      "id": "E2E-03",
+      "requirement": "SAL-02/04/06/07, WHS-01..04/06, TRN-02/03/04, PAY-01/02",
+      "description": "Lo 100 kien -> nhap 60+40 -> xuat 30 (ton 70) -> noi van tai xuat 70 -> ton 0 -> dong lo",
+      "status": "PASS",
+      "error": null,
+      "detail": "Ton 100 -> 70 -> 0 theo phieu xac nhan; hai don co phai thu rieng"
+    },
+    {
+      "id": "NEG-01",
+      "requirement": "PUB-02/03, BR-02, NFR-05/12",
+      "description": "Form thieu dien thoai / sai ngay / so luong am khong tao yeu cau; gui lap chi mot ho so",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-02",
+      "requirement": "PUB-04, SAL-02, BR-18, NFR-03",
+      "description": "Tra cuu sai token khong lo ho so; khong tra ghi chu noi bo",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-03",
+      "requirement": "SAL-01, BR-16",
+      "description": "Trung dien thoai thi canh bao khong tu gop; khach INACTIVE khong tao don moi",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-04",
+      "requirement": "SAL-04/05, BR-03/04",
+      "description": "Phat hanh ban 2 lam ban 1 khong chap thuan duoc; bao gia het han khong chap thuan duoc",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-05",
+      "requirement": "SAL-06, BR-05, NFR-05",
+      "description": "Hai nguoi xac nhan cung bao gia: chi mot don; khong bao thanh cong mot phan",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-06",
+      "requirement": "TRN-02/03, RNT-01/03, BR-07/09",
+      "description": "Gan chuyen vao xe da giu cho thue cung gio bi tu choi; lich lien nhau duoc phep",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-07",
+      "requirement": "TRN-01/02, RNT-01, BR-08, NFR-05",
+      "description": "Xe thieu tai, MAINTENANCE, tai xe INACTIVE bi tu choi; hai lenh canh tranh chi mot thanh cong",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-08",
+      "requirement": "TRN-01/02, RNT-02, BR-08",
+      "description": "Doi xe/lich moi xung dot that bai phai giu booking cu; ngung xe con lich tuong lai bi chan",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-09",
+      "requirement": "TRN-03/04/05",
+      "description": "Ghi giao hang truoc nhan hang, bo qua trang thai, thieu bang chung deu bi tu choi",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-10",
+      "requirement": "TRN-05, RNT-04, BR-09",
+      "description": "Keo dai chuyen trung lich tiep theo phai canh bao, khong ghi de; xe dang chay chan luot sau",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-11",
+      "requirement": "RNT-03/04/05",
+      "description": "Km tra nho hon giao hoac tra truoc ban giao bi tu choi; tra muon khong tu sinh tien phat",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-12",
+      "requirement": "WHS-02/03, BR-11, NFR-05",
+      "description": "Hai phieu moi phieu xuat 7 khi ton 10: chi mot duoc xac nhan, phieu con lai van nhap, ton 3",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-13",
+      "requirement": "WHS-05, BR-12",
+      "description": "Nhap 100 xuat 80, dieu chinh giam nhap 30 bi chan; hoan lai 5 da xuat sai duoc duyet lam ton 20 -> 25",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-14",
+      "requirement": "WHS-01/04, ADM-03/05, BR-10",
+      "description": "Khong gan phieu xuat voi don van tai khac khach; khong doi don vi dong da giao dich; khong cong kien voi pallet",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-15",
+      "requirement": "WHS-06, SAL-08",
+      "description": "Ton ve 0 nhung con phieu nhap/dieu chinh/phu phi cho thi chua dong don; dong xong khong nhan them",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-16",
+      "requirement": "SAL-08, PAY-01, BR-13",
+      "description": "Phu phi chua duyet khong cong tien; chap nhan hai lan chi cong mot; khong tao phu phi sau hoan tat",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-17",
+      "requirement": "PAY-02, BR-13/14, NFR-05",
+      "description": "Thu lon hon so du hoac hai lan canh tranh gay vuot thu bi tu choi; gui lai khong ghi doi",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-18",
+      "requirement": "PAY-03/04, BR-06/14",
+      "description": "Dao khoan thu mot lan lam so du dung; dao lan hai bi tu choi; don hoan tat khong mo lai vi dao thu",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-19",
+      "requirement": "SAL-09, BR-15",
+      "description": "Huy don da giu xe nhung chua thuc hien/chua thu: giai phong lich; da nhan hang thi chan huy",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-20",
+      "requirement": "PAY-04, ADM-05",
+      "description": "Con thu dung ngay den han chua qua han; qua ngay ke tiep thi qua han; dashboard khong dem doi dong phi",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-21",
+      "requirement": "ADM-02, NFR-01",
+      "description": "Truy cap API sai vai tro, sua ma doi tuong de doc/ghi trai quyen deu bi chan; ADM don vai tro khong thu tien/xuat kho",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-22",
+      "requirement": "ADM-01/02, NFR-02",
+      "description": "Khoa tai khoan/thu hoi vai tro/dat lai mat khau lam phien mat quyen ngay; khong khoa ADM cuoi cung",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-23",
+      "requirement": "PUB-01/05, NFR-07/12",
+      "description": "Noi dung nhap/an khong xuat hien cong khai; input script khong thuc thi; tep sai loai/qua 5MB khong duoc luu",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NEG-24",
+      "requirement": "SAL-03/07, ADM-04, BR-17",
+      "description": "Xem audit doi gia/lich/quyen/chung tu; khong sua audit; hai nguoi sua mot ho so khong mat thay doi",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NFR-03",
+      "requirement": "NFR-03",
+      "description": "Token tra cuu >= 128 bit, luu dang bam, khong o URL",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NFR-05",
+      "requirement": "NFR-05",
+      "description": "Gui lap va canh tranh khong sinh giao dich doi, ton am hoac thu vuot",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NFR-06",
+      "requirement": "NFR-06",
+      "description": "Co phan trang, loc, tim kiem theo ma; CSS co breakpoint 1366x768 va 390px",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NFR-08",
+      "requirement": "NFR-08",
+      "description": "Log ky thuat co ma lan xu ly; audit doc duoc theo doi tuong/nguoi/thoi gian; khong log secret",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NFR-10",
+      "requirement": "NFR-10",
+      "description": "UI khong truy cap thang DB; validation o backend; loi khong lo stack trace",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "NFR-12",
+      "requirement": "NFR-12",
+      "description": "Noi dung nguoi dung nhap duoc escape; gioi han gui form; CMS lam sach",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "BR-03",
+      "requirement": "BR-03",
+      "description": "Tien luu bang so nguyen dong; lam tron tung dong roi moi cong tong",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "BR-07",
+      "requirement": "BR-07",
+      "description": "Khoang [bat dau, ket thuc); ket thuc phai lon hon bat dau; chong lich dung cong thuc",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "BR-04",
+      "requirement": "BR-04",
+      "description": "Ngay hieu luc tinh den 23:59:59 theo mui gio he thong",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "BR-13",
+      "requirement": "BR-13",
+      "description": "Vi du doi chieu bat buoc: 2.000.000 + 200.000 APPROVED + 100.000 PENDING = 2.200.000",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "BR-06",
+      "requirement": "BR-06",
+      "description": "Hoan thanh van hanh va thanh toan doc lap",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "BR-15",
+      "requirement": "BR-15",
+      "description": "Don huy co phai thu hieu luc bang 0 va khong con trong danh sach can thu",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "BR-17",
+      "requirement": "BR-17",
+      "description": "Moi thay doi trang thai/gia tri/phan cong deu co audit voi nguoi/thoi gian/truoc-sau",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "BR-10",
+      "requirement": "BR-10",
+      "description": "Don vi dem co dinh, so luong nguyen duong, khong quy doi don vi",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "REG-01",
+      "requirement": "SAL-04 / BR-04",
+      "description": "Sua bao gia DRAFT voi valid_until da qua phai bi tu choi (thong nhat voi createDraft)",
+      "status": "PASS",
+      "error": null,
+      "detail": "ca hai duong deu chan valid_until da qua"
+    },
+    {
+      "id": "REG-02",
+      "requirement": "SAL-01 / BR-17",
+      "description": "Sua ho so khach hang phai luu duoc loai khach va ghi audit thay doi do",
+      "status": "PASS",
+      "error": null,
+      "detail": "type = BUSINESS va co audit"
+    },
+    {
+      "id": "REG-03",
+      "requirement": "TRN-03 / BR-17",
+      "description": "Ghi chu nhan hang phai vao audit duoi dang van ban, khong thanh \"[object Object]\"",
+      "status": "PASS",
+      "error": null,
+      "detail": "audit reason giu nguyen ghi chu"
+    },
+    {
+      "id": "REG-04",
+      "requirement": "WHS-05 / BR-12",
+      "description": "Dieu chinh nguon IN giam ton, nguon OUT tang ton; khong lam sai qty nhap/xuat goc",
+      "status": "PASS",
+      "error": null,
+      "detail": "ton 100 -> 20 -> 25, qty goc khong bi sua"
+    },
+    {
+      "id": "REG-05",
+      "requirement": "RNT-04",
+      "description": "Ghi nhan tra xe khong loi khi handover_km bi NULL (du lieu cu/import)",
+      "status": "PASS",
+      "error": null,
+      "detail": "khong crash, khong chan sai"
+    },
+    {
+      "id": "REG-06",
+      "requirement": "BR-15 / WHS-06",
+      "description": "Huy don kho: don CANCELLED, phai thu 0, lo khong con IN_STORAGE va khong qua WHS-06",
+      "status": "PASS",
+      "error": null,
+      "detail": "lo -> CANCELLED, completed_at NULL"
+    },
+    {
+      "id": "REG-07",
+      "requirement": "SAL-08 / TRN-04",
+      "description": "Phu phi PENDING chan hoan tat; duyet xong thi hoan tat duoc (khong bi ket vinh vien)",
+      "status": "PASS",
+      "error": null,
+      "detail": "PENDING chan, APPROVED mo khoa"
+    },
+    {
+      "id": "REG-08",
+      "requirement": "BR-01",
+      "description": "Ma nghiep vu do he thong cap, duy nhat va dung dinh dang",
+      "status": "PASS",
+      "error": null,
+      "detail": "YC-202612-0001 YC-202612-0002 YC-202612-0003"
+    },
+    {
+      "id": "REG-09",
+      "requirement": "NFR-12 / P0-1",
+      "description": "Moi route POST multipart cua evidence.js phai kiem CSRF sau khi parse (test tinh)",
+      "status": "PASS",
+      "error": null,
+      "detail": "2 route POST, 2 lan kiem CSRF sau parse"
+    },
+    {
+      "id": "REG-10",
+      "requirement": "NFR-12 / PUB-05",
+      "description": "CMS khong duoc luu href ma trinh duyet decode thanh \"javascript:\" (entity bypass)",
+      "status": "PASS",
+      "error": null,
+      "detail": "10 payload entity bi vo hieu hoa; <br>, link tuong doi va http van giu"
+    },
+    {
+      "id": "AI-OKA-RBAC",
+      "requirement": "OKA-01 / AI-NFR-05",
+      "description": "Node.js RBAC chan SAL mo source chunk ADM (POL-ADM-001)",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "AI-NFR-01_04_07",
+      "requirement": "AI-NFR-01 / 04 / 07",
+      "description": "Che PII trong ai_runs, luu ai_feedback va hoat dong kill switch AI_ENABLED=0",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "AI-OFFLINE-01",
+      "requirement": "AI-NFR-02",
+      "description": "Khi Python AI Service chua chay, tra ve UNAVAILABLE khong chan luong thu cong",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    },
+    {
+      "id": "AI-PY-01",
+      "requirement": "SRI + OKA + WAA-01 HTTP",
+      "description": "Node.js Express goi Python AI/Agent HTTP API (SRI, OKA, WAA-01), RBAC 403 va luu ai_runs",
+      "status": "PASS",
+      "error": null,
+      "detail": null
+    }
+  ]
+}

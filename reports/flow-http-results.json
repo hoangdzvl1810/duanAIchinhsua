@@ -1,0 +1,400 @@
+{
+  "base": "http://127.0.0.1:3020",
+  "generated_at": "2026-11-25T02:12:22.102Z",
+  "total": 49,
+  "pass": 49,
+  "steps": [
+    {
+      "scenario": "E2E-01",
+      "step": "1a. Khach xem trang chu",
+      "expected": "HTTP 200, co 3 dich vu",
+      "actual": "HTTP 200",
+      "pass": true,
+      "evidence": "status=200"
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "1b. Khach gui nhu cau van tai 1200 kg",
+      "expected": "Tao yeu cau NEW + tra ma va token",
+      "actual": "HTTP 200, ma=YC-202611-0001, token=co(32 ky tu)",
+      "pass": true,
+      "evidence": "status=200, code=YC-202611-0001"
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "1c. Kiem tra DB yeu cau",
+      "expected": "source=WEBSITE, status=NEW, chua gan khach, token luu dang bam",
+      "actual": "source=WEBSITE, status=NEW, customer_id=null, token_hash=co",
+      "pass": true,
+      "evidence": "token_hash != raw: true"
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "2a. SAL dang nhap",
+      "expected": "HTTP 302 ve /app",
+      "actual": "HTTP 302 -> /app",
+      "pass": true,
+      "evidence": "location=/app"
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "2b. SAL doi chieu/gán khach ACTIVE",
+      "expected": "HTTP 302",
+      "actual": "HTTP 302",
+      "pass": true,
+      "evidence": "customer=KH-202611-0001"
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "2c. SAL phan cong phu trach (SAL)",
+      "expected": "HTTP 302",
+      "actual": "HTTP 302",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "2d. SAL ghi trao doi",
+      "expected": "HTTP 302",
+      "actual": "HTTP 302",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "3a. SAL lap bao gia 2.000.000 (DRAFT)",
+      "expected": "HTTP 302 toi /app/sales/quotes/:id",
+      "actual": "HTTP 302 -> /app/sales/quotes/1",
+      "pass": true,
+      "evidence": "quote_id=1"
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "3b. Kiem tra tong bao gia",
+      "expected": "total_amount=2000000, status=DRAFT",
+      "actual": "total=2000000, status=DRAFT",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "3c. SAL phat hanh bao gia",
+      "expected": "quote=SENT, yeu cau=QUOTING",
+      "actual": "quote=SENT, yeu cau=QUOTING",
+      "pass": true,
+      "evidence": "HTTP 302"
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "3d. Ghi khach chap thuan -> sinh don",
+      "expected": "Dung 1 don CONFIRMED, yeu cau CONFIRMED",
+      "actual": "HTTP 302, order=DH-202611-0001/CONFIRMED, so don=1",
+      "pass": true,
+      "evidence": "order_id=1"
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "3e. Ban ghi van hanh khoi tao",
+      "expected": "chuyen UNASSIGNED, chua phan xe",
+      "actual": "trip status=UNASSIGNED, vehicle_id=null",
+      "pass": true,
+      "evidence": "trip_id=1"
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "4a. DSP phan xe 2.000 kg + tai xe",
+      "expected": "chuyen ASSIGNED, co booking HELD",
+      "actual": "HTTP 302, trip=ASSIGNED, booking=HELD",
+      "pass": true,
+      "evidence": "xe=51C-333.33 (2000 kg), tai xe=TX-001"
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "5a. Ghi nhan nhan hang",
+      "expected": "trip=PICKED_UP, don=IN_PROGRESS",
+      "actual": "HTTP 302, trip=PICKED_UP, don=IN_PROGRESS",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "5b. Chuyen IN_TRANSIT",
+      "expected": "trip=IN_TRANSIT",
+      "actual": "HTTP 302, trip=IN_TRANSIT",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "5c. Tai bang chung giao hang (PNG)",
+      "expected": "HTTP 302, co 1 tep DELIVERY",
+      "actual": "HTTP 302, so tep=1",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "5d. Xac nhan giao hang",
+      "expected": "trip=DELIVERED",
+      "actual": "HTTP 302, trip=DELIVERED",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "5e. Hoan tat chuyen",
+      "expected": "trip=COMPLETED, don=COMPLETED, booking RELEASED",
+      "actual": "HTTP 302, trip=COMPLETED, don=COMPLETED, booking=RELEASED",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "6a. FIN thu 1.000.000",
+      "expected": "HTTP 302, da thu=1.000.000",
+      "actual": "HTTP 302, da thu=1000000",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "6b. Don da COMPLETED nhung chua PAID",
+      "expected": "order=COMPLETED, payment=PARTIALLY_PAID, con 1.000.000",
+      "actual": "payment=PARTIALLY_PAID, con=1000000",
+      "pass": true,
+      "evidence": "don=COMPLETED"
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "6c. FIN thu 1.000.000 con lai",
+      "expected": "payment=PAID, con phai thu=0",
+      "actual": "HTTP 302, payment=PAID, con=0",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "7a. Khach tra cuu bang ma + token",
+      "expected": "HTTP 200, hien trang thai, KHONG lo ghi chu noi bo / so du",
+      "actual": "HTTP 200, lo ghi chu noi bo=false, lo so du=false",
+      "pass": true,
+      "evidence": "co chuoi \"PAID\"=false, co ma don=true"
+    },
+    {
+      "scenario": "E2E-01",
+      "step": "7b. Tra cuu token sai",
+      "expected": "HTTP 404 + thong bao chung, khong lo ma don/khach",
+      "actual": "HTTP 404, lo ma don=false, lo ten khach=false",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-02",
+      "step": "1a. Khach gui nhu cau thue xe",
+      "expected": "Tao yeu cau RENTAL",
+      "actual": "HTTP 200, ma=YC-202611-0002",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-02",
+      "step": "1b. Bao gia 3.000.000 -> don thue CONFIRMED",
+      "expected": "rental UNASSIGNED",
+      "actual": "order=2, rental=UNASSIGNED, gia=3000000",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-02",
+      "step": "2a. DSP giu xe",
+      "expected": "rental=RESERVED, co booking",
+      "actual": "HTTP 302, rental=RESERVED",
+      "pass": true,
+      "evidence": "xe=51C-333.33"
+    },
+    {
+      "scenario": "E2E-02",
+      "step": "2b. Giu cung xe cho don thu 2 (lich lien sau)",
+      "expected": "HTTP 302, RESERVED (khong chong lich)",
+      "actual": "HTTP 302, rental2=RESERVED",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-02",
+      "step": "2c. Tai anh bien ban ban giao",
+      "expected": "HTTP 302",
+      "actual": "HTTP 302",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-02",
+      "step": "2d. Ban giao xe (km + tinh trang + bang chung)",
+      "expected": "rental=HANDED_OVER, don=IN_PROGRESS",
+      "actual": "HTTP 302, rental=HANDED_OVER, don=IN_PROGRESS",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-02",
+      "step": "3a. Co qua han tra (chua nhan lai)",
+      "expected": "period_end < now, trang thai van HANDED_OVER",
+      "actual": "period_end=2026-11-25T01:12:20.709Z, now=2026-11-25T02:12:20.827Z, overdue=true",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-02",
+      "step": "3b. Ban giao xe cho cong viec tiep theo khi chua nhan lai",
+      "expected": "BI CHAN (flash loi), don 2 van RESERVED",
+      "actual": "HTTP 302, rental2=RESERVED, flash=Xe dang o trang thai da ban giao va chua duoc nhan lai (ho so #1). Khong the ban giao tiep",
+      "pass": true,
+      "evidence": "thong bao: Xe dang o trang thai da ban giao va chua duoc nhan lai (ho so #1). Khong the ban giao tiep"
+    },
+    {
+      "scenario": "E2E-02",
+      "step": "4a. Ghi nhan tra xe (km 10.250 >= 10.000)",
+      "expected": "rental=RETURNED, booking RELEASED",
+      "actual": "HTTP 302, rental=RETURNED, booking=RELEASED",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-02",
+      "step": "4b. DSP de nghi phu phi 300.000",
+      "expected": "HTTP 302, 1 phu phi PENDING",
+      "actual": "HTTP 302, so phu phi=1, status=PENDING",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-02",
+      "step": "5a. MGR chap nhan phu phi",
+      "expected": "phai thu = 3.300.000",
+      "actual": "HTTP 302, con phai thu=3300000",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-02",
+      "step": "5b. DSP hoan tat ho so thue",
+      "expected": "rental=COMPLETED, don=COMPLETED",
+      "actual": "HTTP 302, rental=COMPLETED, don=COMPLETED",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-02",
+      "step": "5c. FIN thu du 3.300.000",
+      "expected": "payment=PAID, con=0",
+      "actual": "HTTP 302, payment=PAID, con=0",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-03",
+      "step": "1a. Khach gui nhu cau kho 100 kien",
+      "expected": "Tao yeu cau WAREHOUSE",
+      "actual": "HTTP 200, ma=YC-202611-0004",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-03",
+      "step": "1b. Don kho CONFIRMED + lo 100 kien",
+      "expected": "lot WAITING_RECEIPT, 1 dong expected_qty=100, ton 0",
+      "actual": "lot=WAITING_RECEIPT, dong=100, ton=0",
+      "pass": true,
+      "evidence": "lot_id=1"
+    },
+    {
+      "scenario": "E2E-03",
+      "step": "2. Nhap 60 kien (phieu POSTED)",
+      "expected": "ton = 60",
+      "actual": "HTTP 302, ton=60",
+      "pass": true,
+      "evidence": "doc=1"
+    },
+    {
+      "scenario": "E2E-03",
+      "step": "2. Nhap 40 kien (phieu POSTED)",
+      "expected": "ton = 100",
+      "actual": "HTTP 302, ton=100",
+      "pass": true,
+      "evidence": "doc=2"
+    },
+    {
+      "scenario": "E2E-03",
+      "step": "3a. Lap nhap xuat 30 (DRAFT)",
+      "expected": "ton van 100 (ban nhap khong tru ton)",
+      "actual": "HTTP 302, ton=100",
+      "pass": true,
+      "evidence": "doc=3"
+    },
+    {
+      "scenario": "E2E-03",
+      "step": "3b. Xac nhan xuat 30",
+      "expected": "ton = 70",
+      "actual": "HTTP 302, ton=70",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-03",
+      "step": "4a. Don van tai rieng cung khach",
+      "expected": "tao don + chuyen UNASSIGNED",
+      "actual": "order=5, trip=UNASSIGNED",
+      "pass": true,
+      "evidence": "pickup=kho"
+    },
+    {
+      "scenario": "E2E-03",
+      "step": "4b. Lien ket phieu xuat 70 voi don van tai",
+      "expected": "transport_order_id dung, cung khach",
+      "actual": "HTTP 302, link=5",
+      "pass": true,
+      "evidence": "doc=4"
+    },
+    {
+      "scenario": "E2E-03",
+      "step": "5a. Xac nhan xuat 70",
+      "expected": "ton = 0",
+      "actual": "HTTP 302, ton=0",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-03",
+      "step": "5b. DSP phan xe cho chuyen",
+      "expected": "trip ASSIGNED",
+      "actual": "HTTP 302, trip=ASSIGNED",
+      "pass": true,
+      "evidence": "xe=51C-555.55 (5000 kg)"
+    },
+    {
+      "scenario": "E2E-03",
+      "step": "5c. DSP xac nhan nhan hang",
+      "expected": "trip PICKED_UP, don van tai IN_PROGRESS",
+      "actual": "HTTP 302, trip=PICKED_UP, don=IN_PROGRESS",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-03",
+      "step": "6a. WHS chot don kho",
+      "expected": "lot=COMPLETED, don kho=COMPLETED",
+      "actual": "HTTP 302, lot=COMPLETED, don=COMPLETED",
+      "pass": true,
+      "evidence": ""
+    },
+    {
+      "scenario": "E2E-03",
+      "step": "6b. Thanh toan rieng tung don",
+      "expected": "don kho PAID 500.000; don van tai PAID 800.000 (khong cong gop)",
+      "actual": "kho=PAID/0, van tai=PAID/0",
+      "pass": true,
+      "evidence": ""
+    }
+  ]
+}

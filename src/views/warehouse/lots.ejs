@@ -1,0 +1,55 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <div>
+    <h1>Lô hàng</h1>
+    <div class="sub">Một đơn kho có một lô; tồn tính từ giao dịch đã xác nhận</div>
+  </div>
+</div>
+
+<form method="get" class="filters">
+  <div class="field">
+    <label for="q">Tìm kiếm</label>
+    <input id="q" name="q" type="text" value="<%= q %>" placeholder="Mã lô, khách hàng">
+  </div>
+  <div class="field">
+    <label for="status">Trạng thái</label>
+    <select id="status" name="status">
+      <option value="">Tất cả</option>
+      <% for (const s of ['WAITING_RECEIPT','IN_STORAGE','COMPLETED']) { %>
+        <option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= helpers.statusLabel(s) %></option>
+      <% } %>
+    </select>
+  </div>
+  <button class="btn btn-ghost" type="submit">Lọc</button>
+</form>
+
+<div class="panel panel-tight">
+  <table>
+    <thead>
+      <tr><th>Mã lô</th><th>Đơn</th><th>Khách hàng</th><th>Trạng thái</th><th class="num">Tổng tồn</th><th class="num">Ngày lưu</th><th>Nhập dự kiến</th></tr>
+    </thead>
+    <tbody>
+      <% for (const l of lots) { %>
+        <tr>
+          <td class="mono"><a href="/app/warehouse/lots/<%= l.id %>"><%= l.code %></a></td>
+          <td class="mono small"><%= l.order_code %></td>
+          <td class="small"><%= l.customer_name %></td>
+          <td><span class="badge badge-<%= helpers.statusTone(l.status) %>"><%= helpers.statusLabel(l.status) %></span></td>
+          <td class="num"><%= helpers.num(l.total_on_hand) %></td>
+          <td class="num small"><%= l.age_days %></td>
+          <td class="small nowrap"><%= helpers.fmtDateTime(l.expected_in_at) %></td>
+        </tr>
+      <% } %>
+      <% if (lots.length === 0) { %>
+        <tr><td colspan="7" class="muted">Không có lô nào.</td></tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/pager') %>
+
+<p class="small muted">Ngày lưu là tuổi lô tính từ ngày nhập đầu tiên, không phải tuổi từng kiện và không phải cơ sở tính phí FIFO.</p>
+
+<%- include('../partials/int-foot') %>

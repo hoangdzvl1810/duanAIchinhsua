@@ -1,0 +1,345 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <div>
+    <h1>Chuyến <span class="mono"><%= trip.order.code %></span></h1>
+    <div class="sub">
+      <span class="badge badge-<%= helpers.statusTone(trip.status) %>"><%= helpers.statusLabel(trip.status) %></span>
+      <% if (overdue) { %><span class="badge badge-bad">Quá hạn vận hành</span><% } %>
+    </div>
+  </div>
+  <a class="btn btn-ghost" href="/app/sales/orders/<%= trip.order_id %>">Mở đơn</a>
+</div>
+
+<div class="grid grid-2">
+  <div class="panel">
+    <h3>Thông tin chuyến</h3>
+    <dl class="kv">
+      <dt>Điểm lấy</dt><dd><%= trip.pickup_address %></dd>
+      <dt>Điểm giao</dt><dd><%= trip.delivery_address %></dd>
+      <dt>Hàng hóa</dt><dd><%= trip.cargo_desc %></dd>
+      <dt>Khối lượng</dt><dd><%= helpers.num(trip.weight_kg) %> kg</dd>
+      <dt>Lịch dự kiến</dt><dd><%= helpers.fmtDateTime(trip.planned_start) %> → <%= helpers.fmtDateTime(trip.planned_end) %></dd>
+      <dt>Xe</dt><dd><%= trip.vehicle_plate ? trip.vehicle_plate + ' · ' + helpers.num(trip.vehicle_capacity) + ' kg' : '—' %></dd>
+      <dt>Tài xế</dt><dd><%= trip.driver_name ? trip.driver_code + ' · ' + trip.driver_name : '—' %></dd>
+      <% if (trip.picked_up_at) { %><dt>Nhận hàng</dt><dd><%= helpers.fmtDateTime(trip.picked_up_at) %></dd><% } %>
+      <% if (trip.delivered_at) { %><dt>Giao hàng</dt><dd><%= helpers.fmtDateTime(trip.delivered_at) %></dd><% } %>
+      <% if (trip.completed_at) { %><dt>Hoàn tất</dt><dd><%= helpers.fmtDateTime(trip.completed_at) %></dd><% } %>
+      <% if (trip.released_at) { %><dt>Giải phóng xe</dt><dd><%= helpers.fmtDateTime(trip.released_at) %></dd><% } %>
+    </dl>
+  </div>
+
+  <div class="panel">
+    <h3>Bằng chứng giao hàng</h3>
+    <% if (evidence.length === 0) { %>
+      <p class="muted small">Chưa có tệp nào.</p>
+    <% } else { %>
+      <ul class="small">
+        <% for (const e of evidence) { %>
+          <li>
+            <a href="/app/evidence/<%= e.id %>/download" target="_blank" rel="noopener"><%= e.original_name %></a>
+            <span class="muted">(<%= e.phase %> · <%= (e.size_bytes / 1024).toFixed(0) %> KB)</span>
+          </li>
+        <% } %>
+      </ul>
+    <% } %>
+    <p class="small muted" style="margin-top:8px">Cần ít nhất một tệp PDF/JPG/PNG trước khi xác nhận giao hàng. Tối đa 5 MB/tệp.</p>
+
+    <% if (permissions.includes('trip.progress') && !['COMPLETED','CANCELLED'].includes(trip.status)) { %>
+      <form method="post" action="/app/trips/<%= trip.id %>/evidence" enctype="multipart/form-data" style="margin-top:10px">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="phase" value="DELIVERY">
+        <div class="field">
+          <label class="req" for="file">Tải lên tệp bằng chứng</label>
+          <input id="file" name="file" type="file" accept=".pdf,.jpg,.jpeg,.png" required>
+        </div>
+        <button class="btn btn-sm" type="submit">Tải lên</button>
+      </form>
+    <% } %>
+  </div>
+</div>
+
+<% if (trip.status === 'UNASSIGNED' && permissions.includes('trip.assign')) { %>
+<div class="panel">
+  <h3>Phân công xe và tài xế</h3>
+  <p class="small muted" style="margin-bottom: 12px">
+    Khối lượng cần chở: <strong><%= helpers.num(trip.weight_kg) %> kg</strong> · Khung giờ dự kiến: <strong><%= helpers.fmtDateTime(trip.planned_start) %> → <%= helpers.fmtDateTime(trip.planned_end) %></strong>.
+    Các xe/tài xế <strong>[Sẵn sàng]</strong> được ưu tiên xếp đầu danh sách.
+  </p>
+  <form method="post" action="/app/dispatch/trips/<%= trip.id %>/assign" class="grid grid-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field">
+      <label class="req" for="vehicle_id">Xe</label>
+      <select id="vehicle_id" name="vehicle_id" required>
+        <option value="">-- Chọn xe --</option>
+        <% for (const v of vehicles) {
+          let vNote = '✓ Sẵn sàng';
+          if (!v.enoughCap) vNote = '✗ Thiếu tải trọng';
+          else if (v.conflict) vNote = v.conflict.status === 'IN_USE'
+            ? ('✗ Đang chạy/thuê chưa trả #' + v.conflict.source_id)
+            : ('⚠ Trùng lịch giữ ' + helpers.fmtDateTime(v.conflict.start_at) + '→' + helpers.fmtDateTime(v.conflict.end_at));
+        %>
+          <option value="<%= v.id %>"><%= v.plate %> · <%= v.type %> · <%= helpers.num(v.capacity_kg) %> kg (<%= vNote %>)</option>
+        <% } %>
+      </select>
+      <div class="hint">Lưu ý BR-09: Xe đang thực hiện chuyến hoặc đơn thuê chưa trả (IN_USE) sẽ chặn mọi lịch sau thời điểm xuất phát.</div>
+    </div>
+    <div class="field">
+      <label class="req" for="driver_id">Tài xế</label>
+      <select id="driver_id" name="driver_id" required>
+        <option value="">-- Chọn tài xế --</option>
+        <% for (const d of drivers) {
+          let dNote = '✓ Sẵn sàng';
+          if (d.conflict) dNote = d.conflict.status === 'IN_USE'
+            ? ('✗ Đang đi chuyến #' + d.conflict.source_id + ' chưa về')
+            : ('⚠ Trùng lịch giữ ' + helpers.fmtDateTime(d.conflict.start_at));
+        %>
+          <option value="<%= d.id %>"><%= d.code %> · <%= d.name %> (<%= dNote %>)</option>
+        <% } %>
+      </select>
+      <div class="hint">Tài xế đang đi chuyến chưa hoàn tất cũng sẽ báo trùng lịch nếu được chọn.</div>
+    </div>
+    <div class="field">
+      <label class="req" for="start_at">Bắt đầu</label>
+      <input id="start_at" name="start_at" type="datetime-local" required value="<%= helpers.toLocalInput(trip.planned_start) %>">
+    </div>
+    <div class="field">
+      <label class="req" for="end_at">Kết thúc</label>
+      <input id="end_at" name="end_at" type="datetime-local" required value="<%= helpers.toLocalInput(trip.planned_end) %>">
+    </div>
+    <div class="field" style="align-self:end">
+      <button class="btn" type="submit">Phân công</button>
+    </div>
+  </form>
+
+  <% if (typeof activeBookings !== 'undefined' && activeBookings.length) { %>
+    <details style="margin-top: 14px">
+      <summary class="small">Xem nhanh các lịch xe / tài xế đang bận (<%= activeBookings.length %> booking đang mở)</summary>
+      <table style="margin-top: 8px">
+        <thead>
+          <tr><th>Xe</th><th>Tài xế</th><th>Bắt đầu</th><th>Kết thúc dự kiến</th><th>Nguồn giữ lịch</th><th>Trạng thái</th></tr>
+        </thead>
+        <tbody>
+          <% for (const b of activeBookings) { %>
+            <tr>
+              <td class="mono"><%= b.plate %></td>
+              <td class="small"><%= b.driver_name || '—' %></td>
+              <td class="small nowrap"><%= helpers.fmtDateTime(b.start_at) %></td>
+              <td class="small nowrap"><%= helpers.fmtDateTime(b.end_at) %><% if (b.status === 'IN_USE') { %> <span class="badge badge-warn">Chặn đến khi trả</span><% } %></td>
+              <td class="small">
+                <% if (b.source_type === 'TRANSPORT') { %>
+                  <a href="/app/dispatch/trips/<%= b.source_id %>">Chuyến #<%= b.source_id %></a>
+                <% } else { %>
+                  <a href="/app/dispatch/rentals/<%= b.source_id %>">Thuê xe #<%= b.source_id %></a>
+                <% } %>
+              </td>
+              <td><span class="badge badge-<%= helpers.statusTone(b.status) %>"><%= helpers.statusLabel(b.status) %></span></td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </details>
+  <% } %>
+</div>
+<% } %>
+
+<% if (trip.status === 'ASSIGNED' && permissions.includes('trip.assign')) { %>
+<div class="panel">
+  <h3>Đổi / gỡ phân công</h3>
+  <form method="post" action="/app/dispatch/trips/<%= trip.id %>/reassign" class="grid grid-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field">
+      <label class="req" for="rv">Xe</label>
+      <select id="rv" name="vehicle_id" required>
+        <% for (const v of vehicles) { %>
+          <option value="<%= v.id %>" <%= trip.vehicle_id === v.id ? 'selected' : '' %>><%= v.plate %> · <%= helpers.num(v.capacity_kg) %> kg</option>
+        <% } %>
+      </select>
+    </div>
+    <div class="field">
+      <label class="req" for="rd">Tài xế</label>
+      <select id="rd" name="driver_id" required>
+        <% for (const d of drivers) { %>
+          <option value="<%= d.id %>" <%= trip.driver_id === d.id ? 'selected' : '' %>><%= d.name %></option>
+        <% } %>
+      </select>
+    </div>
+    <div class="field">
+      <label class="req">Bắt đầu</label>
+      <input name="start_at" type="datetime-local" required value="<%= helpers.toLocalInput(trip.planned_start) %>">
+    </div>
+    <div class="field">
+      <label class="req">Kết thúc</label>
+      <input name="end_at" type="datetime-local" required value="<%= helpers.toLocalInput(trip.planned_end) %>">
+    </div>
+    <div class="field" style="grid-column: span 2">
+      <label class="req" for="reason">Lý do đổi</label>
+      <input id="reason" name="reason" type="text" required maxlength="2000">
+    </div>
+    <div class="field" style="align-self:end">
+      <button class="btn" type="submit">Đổi phân công</button>
+    </div>
+  </form>
+
+  <details style="margin-top:12px">
+    <summary>Gỡ phân công</summary>
+    <form method="post" action="/app/dispatch/trips/<%= trip.id %>/unassign">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field"><label class="req" for="ur">Lý do</label><input id="ur" name="reason" type="text" required maxlength="2000"></div>
+      <button class="btn btn-ghost btn-sm" type="submit">Gỡ phân công</button>
+    </form>
+  </details>
+</div>
+<% } %>
+
+<% if (trip.status === 'ASSIGNED' && permissions.includes('trip.progress')) { %>
+<div class="panel">
+  <h3>Ghi nhận nhận hàng</h3>
+  <form method="post" action="/app/dispatch/trips/<%= trip.id %>/pickup" class="grid grid-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field">
+      <label class="req" for="occurred_at">Thời điểm nhận hàng</label>
+      <input id="occurred_at" name="occurred_at" type="datetime-local" required>
+    </div>
+    <div class="field">
+      <label class="req" for="sender_name">Người bàn giao</label>
+      <input id="sender_name" name="sender_name" type="text" required maxlength="200">
+    </div>
+    <div class="field">
+      <label for="cargo_condition">Tình trạng hàng</label>
+      <input id="cargo_condition" name="cargo_condition" type="text" maxlength="500">
+    </div>
+    <div class="field">
+      <label for="weight_kg_actual">Khối lượng thực tế (kg)</label>
+      <input id="weight_kg_actual" name="weight_kg_actual" type="number" min="1" step="1">
+      <div class="hint">Nếu vượt tải trọng xe, hệ thống từ chối và giữ ASSIGNED.</div>
+    </div>
+    <div class="field" style="grid-column: span 2">
+      <label for="note">Ghi chú chênh lệch</label>
+      <input id="note" name="note" type="text" maxlength="2000">
+    </div>
+    <div class="field" style="align-self:end">
+      <button class="btn" type="submit">Xác nhận nhận hàng</button>
+    </div>
+  </form>
+</div>
+<% } %>
+
+<% if (trip.status === 'PICKED_UP' && permissions.includes('trip.progress')) { %>
+<div class="panel">
+  <h3>Bắt đầu vận chuyển</h3>
+  <form method="post" action="/app/dispatch/trips/<%= trip.id %>/transit" class="grid grid-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field">
+      <label class="req">Thời điểm</label>
+      <input name="occurred_at" type="datetime-local" required>
+    </div>
+    <div class="field" style="align-self:end">
+      <button class="btn" type="submit">Chuyển sang đang vận chuyển</button>
+    </div>
+  </form>
+</div>
+<% } %>
+
+<% if (trip.status === 'IN_TRANSIT' && permissions.includes('trip.progress')) { %>
+<div class="panel">
+  <h3>Xác nhận giao hàng</h3>
+  <form method="post" action="/app/dispatch/trips/<%= trip.id %>/deliver" class="grid grid-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field">
+      <label class="req">Thời điểm giao</label>
+      <input name="occurred_at" type="datetime-local" required>
+    </div>
+    <div class="field">
+      <label class="req">Người nhận</label>
+      <input name="receiver_name" type="text" required maxlength="200">
+    </div>
+    <div class="field">
+      <label for="result">Kết quả giao</label>
+      <select id="result" name="result">
+        <option value="SUCCESS">Giao thành công</option>
+        <option value="FAILED">Giao không thành công (tạo sự cố)</option>
+      </select>
+    </div>
+    <div class="field" style="align-self:end">
+      <button class="btn" type="submit">Xác nhận</button>
+    </div>
+  </form>
+</div>
+<% } %>
+
+<% if (trip.status === 'DELIVERED' && permissions.includes('trip.complete')) { %>
+<div class="panel">
+  <h3>Hoàn tất chuyến</h3>
+  <p class="small muted">Hoàn tất không phụ thuộc đã thu đủ tiền hay chưa. Ghi thời điểm xe/tài xế thực sự được giải phóng.</p>
+  <form method="post" action="/app/dispatch/trips/<%= trip.id %>/complete" class="grid grid-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field">
+      <label class="req">Thời điểm giải phóng</label>
+      <input name="released_at" type="datetime-local" required>
+    </div>
+    <div class="field" style="align-self:end">
+      <button class="btn btn-ok" type="submit">Hoàn tất</button>
+    </div>
+  </form>
+</div>
+<% } %>
+
+<div class="panel">
+  <h3>Sự cố / trễ tiến độ</h3>
+  <% if (trip.incidents.length === 0) { %>
+    <p class="muted small">Chưa có sự cố.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>Loại</th><th>Mô tả</th><th>Thời điểm</th><th>Trạng thái</th><th></th></tr></thead>
+      <tbody>
+        <% for (const i of trip.incidents) { %>
+          <tr>
+            <td class="small"><%= i.type %></td>
+            <td class="small"><%= i.description %></td>
+            <td class="small nowrap"><%= helpers.fmtDateTime(i.occurred_at) %></td>
+            <td><span class="badge badge-<%= helpers.statusTone(i.status) %>"><%= helpers.statusLabel(i.status) %></span></td>
+            <td>
+              <% if (i.status === 'OPEN' && permissions.includes('trip.incident')) { %>
+                <form method="post" action="/app/dispatch/incidents/<%= i.id %>/resolve" class="inline-form">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input name="resolution" type="text" placeholder="Kết quả" style="width:120px;font-size:12px" required>
+                  <button class="btn btn-sm btn-ghost" type="submit">Đóng</button>
+                </form>
+              <% } else if (i.resolution) { %>
+                <span class="small muted"><%= i.resolution %></span>
+              <% } %>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+
+  <% if (permissions.includes('trip.incident') && !['COMPLETED','CANCELLED'].includes(trip.status)) { %>
+    <form method="post" action="/app/dispatch/trips/<%= trip.id %>/incidents" class="grid grid-3" style="margin-top:12px">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field"><label class="req">Loại sự cố</label><input name="type" type="text" required maxlength="100"></div>
+      <div class="field"><label class="req">Thời điểm</label><input name="occurred_at" type="datetime-local" required></div>
+      <div class="field"><label class="req">Người xử lý</label><input name="handler" type="text" maxlength="200"></div>
+      <div class="field" style="grid-column: span 2"><label class="req">Mô tả</label><input name="description" type="text" required maxlength="2000"></div>
+      <div class="field"><label>Dự kiến khắc phục</label><input name="eta_fix" type="text" maxlength="200"></div>
+      <div class="field" style="align-self:end"><button class="btn btn-sm" type="submit">Ghi sự cố</button></div>
+    </form>
+  <% } %>
+
+  <% if (permissions.includes('trip.assign') && !['COMPLETED','CANCELLED'].includes(trip.status)) { %>
+    <details style="margin-top:12px">
+      <summary>Đổi thời gian kết thúc dự kiến</summary>
+      <form method="post" action="/app/dispatch/trips/<%= trip.id %>/extend" class="grid grid-2">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <div class="field"><label class="req">Kết thúc mới</label><input name="planned_end" type="datetime-local" required></div>
+        <div class="field"><label class="req">Lý do</label><input name="reason" type="text" required maxlength="2000"></div>
+        <div class="field" style="align-self:end"><button class="btn btn-sm" type="submit">Cập nhật</button></div>
+      </form>
+      <p class="small muted">Nếu chồng lịch tiếp theo, hệ thống giữ lịch hiện tại và hiển thị booking xung đột.</p>
+    </details>
+  <% } %>
+</div>
+
+<%- include('../partials/int-foot') %>

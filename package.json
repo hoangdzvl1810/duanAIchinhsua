@@ -1,0 +1,37 @@
+{
+  "name": "logistics-ops",
+  "version": "1.0.0",
+  "private": true,
+  "description": "He thong quan ly van tai - cho thue xe - kho trung chuyen (theo SRS 00-08)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "npm --prefix frontend run dev",
+    "dev": "npm --prefix frontend run dev",
+    "start:legacy": "node --experimental-sqlite src/server.js",
+    "dev:legacy": "node --experimental-sqlite --watch src/server.js",
+    "ai:py": "python ai_service/server.py",
+    "seed": "node --experimental-sqlite scripts/seed.js",
+    "seed:ops": "node --experimental-sqlite scripts/seed-ops.js",
+    "reset": "node --experimental-sqlite scripts/seed.js --reset",
+    "test": "node --experimental-sqlite tests/run.js",
+    "test:py": "python -m unittest discover -s ai_service/tests -v",
+    "test:smoke": "node --experimental-sqlite scripts/smoke.js",
+    "test:evidence": "node --experimental-sqlite scripts/test-evidence.js",
+    "test:public": "node --experimental-sqlite scripts/test-public-flow.js",
+    "test:e2e:ui": "node --experimental-sqlite scripts/test-e2e-ui.js",
+    "frontend:dev": "npm --prefix frontend run dev",
+    "frontend:build": "npm --prefix frontend run build",
+    "frontend:preview": "npm --prefix frontend run preview"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "connect-flash": "^0.1.1",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "multer": "^1.4.5-lts.1"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}

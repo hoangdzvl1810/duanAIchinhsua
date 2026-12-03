@@ -1,0 +1,136 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <div>
+    <h1>Chứng từ <span class="mono"><%= doc.code %></span></h1>
+    <div class="sub">
+      <%= helpers.docTypeLabel(doc.doc_type) %> · Lô <a class="mono" href="/app/warehouse/lots/<%= lot.id %>"><%= lot.code %></a> ·
+      <span class="badge badge-<%= helpers.statusTone(doc.status) %>"><%= helpers.statusLabel(doc.status) %></span>
+    </div>
+  </div>
+</div>
+
+<% if (source) { %>
+<div class="panel">
+  <p class="small">Chứng từ điều chỉnh cho <a class="mono" href="/app/warehouse/docs/<%= source.id %>"><%= source.code %></a> (<%= helpers.docTypeLabel(source.doc_type) %>)</p>
+  <% if (doc.reason) { %><p class="small"><strong>Lý do:</strong> <%= doc.reason %></p><% } %>
+</div>
+<% } %>
+
+<div class="panel">
+  <h3>Đóng chung tu</h3>
+  <table>
+    <thead><tr><th>Đóng hang</th><th>Đơn vị</th><th class="num">Số lượng</th><th class="num">Đã điều chỉnh</th><th>Ghi chú</th></tr></thead>
+    <tbody>
+      <% for (const l of lines) { %>
+        <tr>
+          <td><%= l.item_name %></td>
+          <td class="small"><%= l.unit %></td>
+          <td class="num"><%= helpers.num(l.qty) %></td>
+          <td class="num small muted"><%= l.adjusted_qty ? helpers.num(l.adjusted_qty) : '—' %></td>
+          <td class="small"><%= l.note || '' %></td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+  <dl class="kv" style="margin-top:12px">
+    <dt>Người giao/nhận</dt><dd><%= doc.counterparty || '—' %></dd>
+    <dt>Thời điểm</dt><dd><%= helpers.fmtDateTime(doc.occurred_at) %></dd>
+    <% if (doc.posted_at) { %><dt>Xác nhận lúc</dt><dd><%= helpers.fmtDateTime(doc.posted_at) %></dd><% } %>
+    <% if (doc.approved_by) { %><dt>Người duyệt</dt><dd>#<%= doc.approved_by %></dd><% } %>
+  </dl>
+</div>
+
+<% if (doc.status === 'DRAFT' && doc.doc_type !== 'ADJUST' && permissions.includes('whdoc.post')) { %>
+<div class="panel">
+  <h3>Xác nhận chứng từ</h3>
+  <p class="small muted">
+    <% if (doc.doc_type === 'IN') { %>
+      Xác nhận sẽ tăng tồn đúng một lần. Xác nhận lại không tăng thêm.
+    <% } else { %>
+      Xác nhận sẽ kiểm tra tồn tại thời điểm ghi nhận. Không đủ tồn thì phiếu vẫn ở DRAFT.
+    <% } %>
+  </p>
+  <form method="post" action="/app/warehouse/docs/<%= doc.id %>/post" class="grid grid-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field"><label>Thời điểm thực tế</label><input name="occurred_at" type="datetime-local"></div>
+    <div class="field" style="align-self:end"><button class="btn btn-ok" type="submit">Xác nhận</button></div>
+  </form>
+
+  <details style="margin-top:12px">
+    <summary>Hủy phiếu nhập</summary>
+    <form method="post" action="/app/warehouse/docs/<%= doc.id %>/cancel">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field"><label class="req">Lý do</label><input name="reason" type="text" required maxlength="2000"></div>
+      <button class="btn btn-ghost btn-sm" type="submit">Hủy phiếu</button>
+    </form>
+  </details>
+</div>
+<% } %>
+
+<% if (doc.status === 'POSTED' && ['IN','OUT'].includes(doc.doc_type) && permissions.includes('whdoc.adjust_request')) { %>
+<div class="panel">
+  <h3>Đề nghị điều chỉnh</h3>
+  <p class="small muted">Chỉ sửa sai số lượng trên phiếu của đơn còn IN_PROGRESS. Không chuyển hàng giữa lô/khách, không đổi đơn vị.</p>
+  <form method="post" action="/app/warehouse/docs/<%= doc.id %>/adjust">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div id="adj-rows">
+      <div data-row class="grid grid-3" style="margin-bottom:8px">
+        <div class="field">
+          <label class="req">Đóng nguon</label>
+          <select name="source_line_id">
+            <option value="">-- Chọn --</option>
+            <% for (const l of lines) { %>
+              <option value="<%= l.id %>"><%= l.item_name %> (đã ghi <%= l.qty %>)</option>
+            <% } %>
+          </select>
+        </div>
+        <div class="field"><label class="req">Số lượng điều chỉnh</label><input name="qty" type="number" min="1" step="1"></div>
+        <div class="field"></div>
+      </div>
+      <template>
+        <div data-row class="grid grid-3" style="margin-bottom:8px">
+          <div class="field">
+            <label>Đóng nguon</label>
+            <select name="source_line_id">
+              <option value="">-- Chọn --</option>
+              <% for (const l of lines) { %>
+                <option value="<%= l.id %>"><%= l.item_name %></option>
+              <% } %>
+            </select>
+          </div>
+          <div class="field"><label>Số lượng</label><input name="qty" type="number" min="1" step="1"></div>
+          <div class="field"></div>
+        </div>
+      </template>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm" data-add-row="#adj-rows">+ Thêm dòng</button>
+    <div class="field" style="margin-top:10px">
+      <label class="req" for="adj_reason">Lý do / bằng chứng</label>
+      <input id="adj_reason" name="reason" type="text" required maxlength="2000">
+    </div>
+    <button class="btn btn-sm" type="submit">Gửi đề nghị điều chỉnh</button>
+  </form>
+</div>
+<% } %>
+
+<% if (doc.status === 'DRAFT' && doc.doc_type === 'ADJUST' && permissions.includes('whdoc.adjust_approve')) { %>
+<div class="panel">
+  <h3>Duyệt điều chỉnh</h3>
+  <p class="small muted">Khi chấp nhận, hệ thống kiểm tra lại tồn và phần còn điều chỉnh được của nguồn.</p>
+  <form method="post" action="/app/warehouse/docs/<%= doc.id %>/adjust-decision" class="grid grid-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field">
+      <label class="req" for="decision">Quyết định</label>
+      <select id="decision" name="decision" required>
+        <option value="APPROVED">Chấp nhận</option>
+        <option value="REJECTED">Từ chối</option>
+      </select>
+    </div>
+    <div class="field"><label for="dnote">Ghi chú</label><input id="dnote" name="note" type="text" maxlength="2000"></div>
+    <div class="field" style="align-self:end"><button class="btn" type="submit">Lưu quyết định</button></div>
+  </form>
+</div>
+<% } %>
+
+<%- include('../partials/int-foot') %>

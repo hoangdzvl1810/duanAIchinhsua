@@ -1,0 +1,175 @@
+<%- include('../partials/pub-head') %>
+
+<h1>Gửi yêu cầu dịch vụ</h1>
+<p class="muted small">Điền thông tin để công ty tiếp nhận và liên hệ tư vấn. Đây chưa phải xác nhận cung cấp dịch vụ.</p>
+
+<% if (typeof errors !== 'undefined' && errors && errors.length) { %>
+  <div class="flash flash-error">
+    <% for (const e of errors) { %><div><%= e.message %></div><% } %>
+  </div>
+<% } %>
+
+<details class="panel ai-sri-panel" id="sri-public-panel"
+         data-sri-endpoint="/api/public/ai/sri/analyze"
+         data-csrf="<%= csrfToken %>"
+         data-mode="public"
+         data-reload-base="/yeu-cau?dich_vu=">
+  <summary style="cursor:pointer;font-weight:600">Điền nhanh từ mô tả tự do (AI hỗ trợ chuẩn hóa &amp; gợi ý trường)</summary>
+  <p class="small muted" style="margin-top:8px">Dán nhanh nội dung nhu cầu của bạn; hệ thống chỉ gợi ý vào các ô bên dưới để bạn tự kiểm tra và chỉnh sửa trước khi gửi.</p>
+  <div class="field">
+    <label for="sri-raw-text">Mô tả nhu cầu</label>
+    <textarea id="sri-raw-text" rows="3" maxlength="2000" placeholder="VD: Cần vận chuyển 1.5 tấn thiết bị từ Quận 7 TPHCM đến KCN Long Thành ngày mai lúc 8h30, liên hệ anh Hùng 0912345678"></textarea>
+  </div>
+  <button type="button" class="btn btn-sm" id="sri-analyze-btn">Phân tích &amp; Gợi ý điền biểu mẫu</button>
+  <div id="sri-result" class="ai-result-box" style="display:none;margin-top:12px"></div>
+</details>
+
+<form method="post" action="/yeu-cau" class="panel">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <input type="hidden" name="submit_key" value="<%= Date.now() %>-<%= Math.random().toString(36).slice(2) %>">
+
+  <div class="field">
+    <label class="req" for="service_type">Loại dịch vụ</label>
+    <select id="service_type" name="service_type" required onchange="if (this.value) { window.location.href = '/yeu-cau?dich_vu=' + encodeURIComponent(this.value); }">
+      <option value="">-- Chọn dịch vụ --</option>
+      <option value="TRANSPORT" <%= service === 'TRANSPORT' ? 'selected' : '' %>>Vận tải hàng hóa</option>
+      <option value="RENTAL" <%= service === 'RENTAL' ? 'selected' : '' %>>Cho thuê xe</option>
+      <option value="WAREHOUSE" <%= service === 'WAREHOUSE' ? 'selected' : '' %>>Kho trung chuyển</option>
+    </select>
+    <div class="hint">Chọn dịch vụ để hiện các trường cần thiết.</div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="field">
+      <label class="req" for="customer_name">Tên khách hàng / tổ chức</label>
+      <input id="customer_name" name="customer_name" type="text" required maxlength="200" value="<%= values.customer_name || '' %>">
+    </div>
+    <div class="field">
+      <label class="req" for="contact_name">Người liên hệ</label>
+      <input id="contact_name" name="contact_name" type="text" required maxlength="200" value="<%= values.contact_name || '' %>">
+    </div>
+    <div class="field">
+      <label class="req" for="phone">Điện thoại</label>
+      <input id="phone" name="phone" type="text" required maxlength="40" value="<%= values.phone || '' %>">
+      <div class="hint">8-15 chữ số, cho phép dấu + ở đầu.</div>
+    </div>
+    <div class="field">
+      <label for="email">Email (tùy chọn)</label>
+      <input id="email" name="email" type="email" maxlength="200" value="<%= values.email || '' %>">
+    </div>
+  </div>
+
+  <% if (service === 'TRANSPORT') { %>
+    <h3>Thông tin vận tải</h3>
+    <div class="grid grid-2">
+      <div class="field">
+        <label class="req" for="pickup_address">Điểm lấy hàng</label>
+        <input id="pickup_address" name="pickup_address" type="text" required maxlength="200" value="<%= values.pickup_address || '' %>">
+      </div>
+      <div class="field">
+        <label class="req" for="delivery_address">Điểm giao hàng</label>
+        <input id="delivery_address" name="delivery_address" type="text" required maxlength="200" value="<%= values.delivery_address || '' %>">
+      </div>
+      <div class="field">
+        <label class="req" for="cargo_desc">Tên / mô tả hàng</label>
+        <input id="cargo_desc" name="cargo_desc" type="text" required maxlength="200" value="<%= values.cargo_desc || '' %>">
+      </div>
+      <div class="field">
+        <label class="req" for="weight_kg">Khối lượng ước tính (kg)</label>
+        <input id="weight_kg" name="weight_kg" type="number" min="1" step="1" required value="<%= values.weight_kg || '' %>">
+      </div>
+      <div class="field">
+        <label class="req" for="pickup_at">Thời gian lấy dự kiến</label>
+        <input id="pickup_at" name="pickup_at" type="datetime-local" required value="<%= values.pickup_at || '' %>">
+      </div>
+      <div class="field">
+        <label for="volume_note">Thể tích (tùy chọn)</label>
+        <input id="volume_note" name="volume_note" type="text" maxlength="200" value="<%= values.volume_note || '' %>">
+      </div>
+    </div>
+    <div class="field">
+      <label for="storage_note">Yêu cầu bảo quản (tùy chọn)</label>
+      <input id="storage_note" name="storage_note" type="text" maxlength="500" value="<%= values.storage_note || '' %>">
+    </div>
+  <% } %>
+
+  <% if (service === 'RENTAL') { %>
+    <h3>Thông tin thuê xe</h3>
+    <div class="grid grid-2">
+      <div class="field">
+        <label class="req" for="vehicle_type">Loại xe mong muốn</label>
+        <input id="vehicle_type" name="vehicle_type" type="text" required maxlength="100" value="<%= values.vehicle_type || '' %>">
+      </div>
+      <div class="field">
+        <label class="req" for="capacity_kg">Tải trọng mong muốn (kg)</label>
+        <input id="capacity_kg" name="capacity_kg" type="number" min="1" step="1" required value="<%= values.capacity_kg || '' %>">
+      </div>
+      <div class="field">
+        <label class="req" for="start_at">Bắt đầu dự kiến</label>
+        <input id="start_at" name="start_at" type="datetime-local" required value="<%= values.start_at || '' %>">
+      </div>
+      <div class="field">
+        <label class="req" for="end_at">Kết thúc dự kiến</label>
+        <input id="end_at" name="end_at" type="datetime-local" required value="<%= values.end_at || '' %>">
+      </div>
+    </div>
+    <div class="field">
+      <label class="req" for="purpose">Mục đích sử dụng</label>
+      <input id="purpose" name="purpose" type="text" required maxlength="200" value="<%= values.purpose || '' %>">
+    </div>
+  <% } %>
+
+  <% if (service === 'WAREHOUSE') { %>
+    <h3>Thông tin lưu kho</h3>
+    <div class="field">
+      <label class="req" for="cargo_desc">Tên / mô tả hàng</label>
+      <input id="cargo_desc" name="cargo_desc" type="text" required maxlength="200" value="<%= values.cargo_desc || '' %>">
+    </div>
+    <div id="item-rows">
+      <div data-row class="grid grid-3" style="margin-bottom:8px">
+        <div class="field"><label class="req">Tên hàng</label><input name="item_name" type="text" maxlength="200"></div>
+        <div class="field"><label class="req">Đơn vị đếm</label><input name="item_unit" type="text" maxlength="40" placeholder="kiện / thùng / pallet"></div>
+        <div class="field"><label class="req">Số lượng</label><input name="item_qty" type="number" min="1" step="1"></div>
+      </div>
+      <template>
+        <div data-row class="grid grid-3" style="margin-bottom:8px">
+          <div class="field"><label>Tên hàng</label><input name="item_name" type="text" maxlength="200"></div>
+          <div class="field"><label>Đơn vị đếm</label><input name="item_unit" type="text" maxlength="40"></div>
+          <div class="field"><label>Số lượng</label><input name="item_qty" type="number" min="1" step="1"></div>
+        </div>
+      </template>
+    </div>
+    <button type="button" class="btn btn-ghost btn-sm" data-add-row="#item-rows">+ Thêm dòng hàng</button>
+
+    <div class="grid grid-2" style="margin-top:12px">
+      <div class="field">
+        <label class="req" for="expected_in_at">Thời gian nhập dự kiến</label>
+        <input id="expected_in_at" name="expected_in_at" type="datetime-local" required value="<%= values.expected_in_at || '' %>">
+      </div>
+      <div class="field">
+        <label for="expected_out_at">Thời gian xuất dự kiến</label>
+        <input id="expected_out_at" name="expected_out_at" type="date" value="<%= values.expected_out_at || '' %>">
+      </div>
+    </div>
+    <div class="field">
+      <label for="weight_kg">Khối lượng (kg, tùy chọn)</label>
+      <input id="weight_kg" name="weight_kg" type="number" min="1" step="1" value="<%= values.weight_kg || '' %>">
+    </div>
+  <% } %>
+
+  <div class="field">
+    <label for="note">Ghi chú</label>
+    <textarea id="note" name="note" maxlength="2000"><%= values.note || '' %></textarea>
+  </div>
+
+  <div class="field">
+    <label style="font-weight:400">
+      <input type="checkbox" name="consent" value="1" style="width:auto" <%= values.consent ? 'checked' : '' %>>
+      Tôi đã đọc thông tin sử dụng dữ liệu liên hệ. Thông tin chỉ dùng để liên hệ về yêu cầu này.
+    </label>
+  </div>
+
+  <button class="btn" type="submit">Gửi yêu cầu</button>
+</form>
+
+<%- include('../partials/pub-foot') %>

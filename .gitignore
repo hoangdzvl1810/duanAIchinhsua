@@ -1,0 +1,15 @@
+node_modules/
+frontend/node_modules/
+frontend/dist/
+data/app.db*
+data/uploads/
+backups/
+.env
+*.log
+.perch/
+.agent/
+.codegraph/
+.workbuddy-ai/
+__pycache__/
+*.pyc
+reports/functional-test-*/work/

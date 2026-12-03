@@ -1,0 +1,145 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <div>
+    <h1>Trợ lý tri thức nghiệp vụ (OKA-01)</h1>
+    <div class="sub">
+      Mức tự động hóa: <strong>A0 (Chỉ tham khảo)</strong> ·
+      Kho tài liệu: <span class="mono"><%= indexVersion %></span> (<%= docs.length %> tài liệu hợp lệ theo vai trò) ·
+      Python AI/Agent API:
+      <% if (typeof pyHealth !== 'undefined' && pyHealth && pyHealth.online) { %>
+        <span class="badge badge-ok">ONLINE (Python <%= pyHealth.info.python_version %>)</span>
+      <% } else { %>
+        <span class="badge badge-warn">OFFLINE · Chưa chạy</span>
+      <% } %> ·
+      LLM: <strong><%= gatewayCfg.configured ? gatewayCfg.model : 'Offline NLP/BM25' %></strong>
+    </div>
+  </div>
+  <% if (canManageKnowledge) { %>
+    <form method="post" action="/app/assistant/reindex" class="inline">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit" class="btn btn-sm btn-ghost">Đồng bộ lại kho tài liệu</button>
+    </form>
+  <% } %>
+</div>
+
+<% if (!aiEnabled) { %>
+  <div class="flash flash-error">Trợ lý AI hiện đang tạm tắt (AI_ENABLED=0 hoặc AI_OKA_ENABLED=0). Bạn vẫn có thể mở trực tiếp các tài liệu bên dưới.</div>
+<% } %>
+
+<div class="grid grid-2" style="align-items:start">
+  <div class="panel">
+    <h3>Đặt câu hỏi nghiệp vụ</h3>
+    <p class="small muted">Chỉ truy xuất tài liệu <strong>ACTIVE</strong> thuộc quyền vai trò hiện tại của bạn. Mọi kết luận đều kèm mã tài liệu, phiên bản và mục trích dẫn.</p>
+
+    <form id="oka-page-form" data-oka-form data-csrf="<%= csrfToken %>">
+      <div class="field">
+        <label for="oka-question">Câu hỏi tiếng Việt</label>
+        <textarea id="oka-question" name="question" rows="3" maxlength="1000" required placeholder="VD: Phụ phí PENDING có cộng vào công nợ không? Hoặc quy trình đảo khoản thu PAY-03 như thế nào?"></textarea>
+      </div>
+      <div class="btn-row" style="margin-bottom:12px">
+        <button type="submit" class="btn">Tra cứu tri thức</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-oka-preset="Phụ phí PENDING có cộng vào công nợ đơn hàng không?">Gợi ý: Phụ phí BR-13</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-oka-preset="Quy trình điều chỉnh tồn kho và biểu mẫu cần dùng là gì?">Gợi ý: Điều chỉnh kho</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-oka-preset="Sự cố vận tải dùng biểu mẫu nào và có tự kết luận bồi thường không?">Gợi ý: Sự cố TRN</button>
+      </div>
+    </form>
+
+    <div id="oka-page-result" class="ai-result-box" style="display:none"></div>
+  </div>
+
+  <div class="panel">
+    <h3>Tài liệu bạn có quyền truy cập (<%= docs.length %>)</h3>
+    <p class="small muted">Hệ thống lọc quyền trước khi tìm kiếm. Các tài liệu ngoài vai trò (ví dụ tài liệu quản trị ADM) hoặc bản <code>SUPERSEDED</code> không được dùng làm quy định hiện hành.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Mã</th>
+          <th>Tên tài liệu</th>
+          <th>Phiên bản</th>
+          <th>Trạng thái</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for (const d of docs) { %>
+          <tr>
+            <td class="mono"><%= d.doc_code %></td>
+            <td>
+              <div><strong><%= d.title %></strong></div>
+              <div class="small muted"><%= d.doc_type %> · Hiệu lực: <%= d.effective_date %></div>
+            </td>
+            <td class="mono">v<%= d.version %></td>
+            <td>
+              <span class="badge badge-<%= d.status === 'ACTIVE' ? 'ok' : 'muted' %>"><%= d.status %></span>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<% if (canMonitor && monitor) { %>
+<div class="panel">
+  <h3>Giám sát chất lượng & sử dụng AI (AI-NFR-01 / AI-NFR-04 / MAA-05)</h3>
+  <div class="grid grid-3" style="margin-bottom:14px">
+    <div class="panel" style="margin:0">
+      <div class="small muted">Tổng lượt chạy AI</div>
+      <div style="font-size:22px;font-weight:700"><%= monitor.runsTotal %></div>
+    </div>
+    <div class="panel" style="margin:0">
+      <div class="small muted">Phân bổ theo Use Case & Chế độ</div>
+      <% if (!monitor.runsByUc.length) { %>
+        <div class="small muted">Chưa có dữ liệu</div>
+      <% } else { %>
+        <% for (const r of monitor.runsByUc) { %>
+          <div class="small"><span class="mono"><%= r.use_case %></span> · <%= r.provider_mode %> · <strong><%= r.cnt %></strong> lượt (~<%= r.avg_ms %>ms)</div>
+        <% } %>
+      <% } %>
+    </div>
+    <div class="panel" style="margin:0">
+      <div class="small muted">Phản hồi người dùng (Feedback)</div>
+      <% if (!monitor.fbSummary.length) { %>
+        <div class="small muted">Chưa có phản hồi</div>
+      <% } else { %>
+        <% for (const f of monitor.fbSummary) { %>
+          <div class="small"><span class="mono"><%= f.use_case %></span> · <strong><%= f.decision %></strong>: <%= f.cnt %></div>
+        <% } %>
+      <% } %>
+    </div>
+  </div>
+
+  <% if (monitor.recentRuns.length) { %>
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Use Case</th>
+          <th>Người dùng</th>
+          <th>Model</th>
+          <th>Chế độ</th>
+          <th>Trạng thái</th>
+          <th class="num">Latency</th>
+          <th>Thời điểm</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% for (const r of monitor.recentRuns) { %>
+          <tr>
+            <td class="mono"><%= r.id %></td>
+            <td class="mono"><%= r.use_case %></td>
+            <td><%= r.actor_name || 'Khách (PUB-02)' %></td>
+            <td class="mono small"><%= r.model_version %></td>
+            <td class="small"><%= r.provider_mode %></td>
+            <td><span class="badge badge-<%= r.status === 'OK' ? 'ok' : (r.status === 'FALLBACK' ? 'warn' : 'muted') %>"><%= r.status %></span></td>
+            <td class="num mono"><%= r.latency_ms %> ms</td>
+            <td class="small"><%= helpers.fmtDateTime(r.created_at) %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+<% } %>
+
+<%- include('../partials/int-foot') %>

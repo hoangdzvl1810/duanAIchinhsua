@@ -1,0 +1,14 @@
+{
+  "suite": "frontend-typecheck",
+  "command": "npm --prefix frontend run typecheck",
+  "cwd": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work",
+  "exitCode": 0,
+  "timedOut": false,
+  "durationSeconds": 4.834,
+  "stdout": "logs\\frontend-typecheck.stdout.log",
+  "stderr": "logs\\frontend-typecheck.stderr.log",
+  "dataDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\frontend-typecheck\\data",
+  "dbFile": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\frontend-typecheck\\data\\app.db",
+  "tempDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\frontend-typecheck\\tmp",
+  "aiEnabled": false
+}

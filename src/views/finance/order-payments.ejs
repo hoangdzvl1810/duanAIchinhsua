@@ -1,0 +1,126 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <div>
+    <h1>Thanh toán <span class="mono"><%= order.code %></span></h1>
+    <div class="sub">
+      <%= order.customer.name %> ·
+      <span class="badge badge-<%= helpers.statusTone(receivable.payment_status) %>"><%= helpers.statusLabel(receivable.payment_status) %></span>
+      <% if (receivable.overdue) { %><span class="badge badge-bad">Quá hạn</span><% } %>
+    </div>
+  </div>
+  <a class="btn btn-ghost" href="/app/sales/orders/<%= order.id %>">Mở đơn</a>
+</div>
+
+<div class="grid grid-4">
+  <div class="stat">
+    <div class="label">Tổng phải thu</div>
+    <div class="value"><%= helpers.formatVnd(receivable.total_due) %></div>
+  </div>
+  <div class="stat">
+    <div class="label">Đã thu</div>
+    <div class="value"><%= helpers.formatVnd(receivable.total_collected) %></div>
+  </div>
+  <div class="stat">
+    <div class="label">Còn phải thu</div>
+    <div class="value"><%= helpers.formatVnd(receivable.outstanding) %></div>
+  </div>
+  <div class="stat">
+    <div class="label">Ngày đến hạn</div>
+    <div class="value" style="font-size:18px"><%= helpers.fmtDate(receivable.due_date) %></div>
+  </div>
+</div>
+
+<div class="panel" style="margin-top:16px">
+  <h3>Chuỗi thu / đảo</h3>
+  <% if (history.length === 0) { %>
+    <p class="muted small">Chưa có giao dịch nào.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>Mã</th><th class="num">Số tiền</th><th>Phương thức</th><th>Tham chiếu</th><th>Thời điểm</th><th>Trạng thái</th><th>Người ghi</th><th></th></tr></thead>
+      <tbody>
+        <% for (const p of history) { %>
+          <tr>
+            <td class="mono small"><%= p.code %><% if (p.reversal_of_id) { %> <span class="muted">(đảo #<%= p.reversal_of_id %>)</span><% } %></td>
+            <td class="num"><%= helpers.formatVnd(p.amount) %></td>
+            <td class="small"><%= helpers.methodLabel(p.method) %></td>
+            <td class="small"><%= p.reference || '—' %></td>
+            <td class="small nowrap"><%= helpers.fmtDateTime(p.occurred_at) %></td>
+            <td><span class="badge badge-<%= helpers.statusTone(p.status) %>"><%= helpers.statusLabel(p.status) %></span></td>
+            <td class="small"><%= p.created_by_name || '—' %></td>
+            <td>
+              <% if (p.status === 'POSTED' && !p.reversal_of_id && permissions.includes('payment.reverse')) { %>
+                <form method="post" action="/app/finance/payments/<%= p.id %>/reverse" class="inline-form" data-confirm="Dao toan bo khoan thu nay?">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <input name="reason" type="text" placeholder="Lý do đảo" style="width:110px;font-size:12px" required>
+                  <button class="btn btn-sm btn-ghost" type="submit">Đảo</button>
+                </form>
+              <% } %>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<% if (permissions.includes('payment.write') && order.status !== 'CANCELLED' && receivable.outstanding > 0) { %>
+<div class="panel">
+  <h3>Ghi nhận thu tiền</h3>
+  <form method="post" action="/app/finance/orders/<%= order.id %>/payments" class="grid grid-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="submit_key" value="<%= Date.now() %>-<%= Math.random().toString(36).slice(2) %>">
+    <div class="field">
+      <label class="req" for="amount">Số tiền (VND)</label>
+      <input id="amount" name="amount" type="number" min="1" step="1" max="<%= receivable.outstanding %>" required>
+      <div class="hint">Không được vượt số còn phải thu (<%= helpers.formatVnd(receivable.outstanding) %>).</div>
+    </div>
+    <div class="field">
+      <label class="req" for="occurred_at">Thời điểm thu</label>
+      <input id="occurred_at" name="occurred_at" type="datetime-local" required>
+    </div>
+    <div class="field">
+      <label class="req" for="method">Phương thức</label>
+      <select id="method" name="method" required>
+        <option value="CASH">Tiền mặt</option>
+        <option value="BANK_TRANSFER">Chuyển khoản</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="reference">Tham chiếu chứng từ</label>
+      <input id="reference" name="reference" type="text" maxlength="200">
+      <div class="hint">Bắt buộc với chuyển khoản. Thông tin nhân viên nhập, không xác nhận tiền qua ngân hàng.</div>
+    </div>
+    <div class="field" style="grid-column: span 2">
+      <label for="note">Ghi chú</label>
+      <input id="note" name="note" type="text" maxlength="2000">
+    </div>
+    <div class="field" style="align-self:end">
+      <button class="btn" type="submit">Ghi nhận</button>
+    </div>
+  </form>
+</div>
+<% } %>
+
+<% if (permissions.includes('due_date.update') && order.status !== 'CANCELLED') { %>
+<div class="panel">
+  <h3>Cập nhật ngày đến hạn</h3>
+  <form method="post" action="/app/finance/orders/<%= order.id %>/due-date" class="grid grid-3">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field">
+      <label class="req" for="due_date">Ngày đến hạn mới</label>
+      <input id="due_date" name="due_date" type="date" required value="<%= helpers.fmtDate(receivable.due_date) %>">
+    </div>
+    <div class="field">
+      <label class="req" for="dr">Lý do</label>
+      <input id="dr" name="reason" type="text" required maxlength="2000">
+    </div>
+    <div class="field" style="align-self:end">
+      <button class="btn btn-sm" type="submit">Cập nhật</button>
+    </div>
+  </form>
+  <p class="small muted">Thay ngày đến hạn không sửa lịch vận hành và không che lịch sử quá hạn trước đó.</p>
+</div>
+<% } %>
+
+<%- include('../partials/int-foot') %>

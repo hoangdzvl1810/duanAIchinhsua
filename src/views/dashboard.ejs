@@ -1,0 +1,102 @@
+<%- include('partials/int-head') %>
+
+<div class="page-head">
+  <div>
+    <h1>Tổng quan</h1>
+    <div class="sub">Ảnh chụp tại thời điểm <%= helpers.fmtDateTime(snapshotAt) %></div>
+  </div>
+</div>
+
+<div class="grid grid-4">
+  <% if (typeof stats.requests_new !== 'undefined') { %>
+    <div class="stat">
+      <div class="label">Yêu cầu mới</div>
+      <div class="value"><%= stats.requests_new %></div>
+      <div class="small muted"><%= stats.requests_unassigned %> chưa phân công</div>
+    </div>
+  <% } %>
+
+  <% if (typeof stats.trips_active !== 'undefined') { %>
+    <div class="stat">
+      <div class="label">Chuyến đang thực hiện</div>
+      <div class="value"><%= stats.trips_active %></div>
+      <div class="small <%= stats.trips_overdue > 0 ? 'bad' : 'muted' %>"><%= stats.trips_overdue %> quá hạn</div>
+    </div>
+  <% } %>
+
+  <% if (typeof stats.rentals_active !== 'undefined') { %>
+    <div class="stat">
+      <div class="label">Hồ sơ thuê đang mở</div>
+      <div class="value"><%= stats.rentals_active %></div>
+      <div class="small <%= stats.rentals_overdue > 0 ? 'bad' : 'muted' %>"><%= stats.rentals_overdue %> quá hạn trả</div>
+    </div>
+  <% } %>
+
+  <% if (typeof stats.lots_in_storage !== 'undefined') { %>
+    <div class="stat">
+      <div class="label">Lô đang lưu kho</div>
+      <div class="value"><%= stats.lots_in_storage %></div>
+    </div>
+  <% } %>
+
+  <% if (typeof stats.total_outstanding !== 'undefined') { %>
+    <div class="stat">
+      <div class="label">Tổng còn phải thu</div>
+      <div class="value"><%= helpers.formatVnd(stats.total_outstanding) %></div>
+      <div class="small <%= stats.overdue_orders > 0 ? 'bad' : 'muted' %>"><%= stats.overdue_orders %> đơn quá hạn</div>
+    </div>
+  <% } %>
+</div>
+
+<% if (typeof stats.orders_by_status !== 'undefined') { %>
+<div class="panel" style="margin-top:16px">
+  <h2>Đơn theo trạng thái</h2>
+  <table>
+    <thead><tr><th>Trạng thái</th><th class="num">Số đơn</th><th></th></tr></thead>
+    <tbody>
+      <% for (const r of stats.orders_by_status) { %>
+        <tr>
+          <td><span class="badge badge-<%= helpers.statusTone(r.status) %>"><%= helpers.statusLabel(r.status) %></span></td>
+          <td class="num"><%= r.c %></td>
+          <td class="right"><a class="small" href="/app/sales/orders?status=<%= r.status %>">Xem</a></td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<div class="panel">
+  <h2>Đơn theo dịch vụ</h2>
+  <table>
+    <thead><tr><th>Dịch vụ</th><th>Trạng thái</th><th class="num">Số đơn</th></tr></thead>
+    <tbody>
+      <% for (const r of stats.orders_by_service) { %>
+        <tr>
+          <td><%= helpers.serviceLabel(r.service_type) %></td>
+          <td><span class="badge badge-<%= helpers.statusTone(r.status) %>"><%= helpers.statusLabel(r.status) %></span></td>
+          <td class="num"><%= r.c %></td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+
+<% if (typeof stats.vehicles !== 'undefined') { %>
+<div class="panel">
+  <h2>Đội xe</h2>
+  <table>
+    <thead><tr><th>Trạng thái</th><th class="num">Số xe</th></tr></thead>
+    <tbody>
+      <% for (const r of stats.vehicles) { %>
+        <tr>
+          <td><span class="badge badge-<%= helpers.statusTone(r.status) %>"><%= helpers.statusLabel(r.status) %></span></td>
+          <td class="num"><%= r.c %></td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+<% } %>
+
+<%- include('partials/int-foot') %>

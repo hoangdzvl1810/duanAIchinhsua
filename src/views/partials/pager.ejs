@@ -1,0 +1,69 @@
+<% 
+  const pageCount = typeof totalPages !== 'undefined' ? totalPages : (typeof pages === 'number' ? pages : 1);
+  const curPage = typeof page !== 'undefined' ? Math.max(1, Number(page)) : 1;
+  const itemLimit = typeof perPage !== 'undefined' ? Number(perPage) : 8;
+  const totalItems = typeof total !== 'undefined' ? Number(total) : 0;
+%>
+<% if (pageCount > 1) { %>
+<div class="pager">
+  <% 
+    const currentQuery = typeof query !== 'undefined' && query ? { ...query } : {};
+    delete currentQuery.page;
+    const makeUrl = (p) => {
+      const q = new URLSearchParams();
+      for (const [k, v] of Object.entries(currentQuery)) {
+        if (v !== undefined && v !== null && v !== '') q.set(k, String(v));
+      }
+      q.set('page', String(p));
+      return '?' + q.toString();
+    };
+  %>
+  <% if (curPage > 1) { %>
+    <a href="<%= makeUrl(curPage - 1) %>">« Trước</a>
+  <% } else { %>
+    <span class="muted" style="opacity:0.5;cursor:not-allowed">« Trước</span>
+  <% } %>
+
+  <% 
+    let startPage = Math.max(1, curPage - 2);
+    let endPage = Math.min(pageCount, curPage + 2);
+    if (curPage <= 3) endPage = Math.min(pageCount, 5);
+    if (curPage >= pageCount - 2) startPage = Math.max(1, pageCount - 4);
+    startPage = Math.max(1, startPage);
+  %>
+
+  <% if (startPage > 1) { %>
+    <a href="<%= makeUrl(1) %>">1</a>
+    <% if (startPage > 2) { %><span class="muted" style="border:none;background:none">…</span><% } %>
+  <% } %>
+
+  <% for (let p = startPage; p <= endPage; p++) { %>
+    <% if (p === curPage) { %>
+      <span class="current"><%= p %></span>
+    <% } else { %>
+      <a href="<%= makeUrl(p) %>"><%= p %></a>
+    <% } %>
+  <% } %>
+
+  <% if (endPage < pageCount) { %>
+    <% if (endPage < pageCount - 1) { %><span class="muted" style="border:none;background:none">…</span><% } %>
+    <a href="<%= makeUrl(pageCount) %>"><%= pageCount %></a>
+  <% } %>
+
+  <% if (curPage < pageCount) { %>
+    <a href="<%= makeUrl(curPage + 1) %>">Sau »</a>
+  <% } else { %>
+    <span class="muted" style="opacity:0.5;cursor:not-allowed">Sau »</span>
+  <% } %>
+
+  <% if (typeof total !== 'undefined') { %>
+    <span style="border:none;background:none;color:var(--muted);font-size:12.5px;margin-left:auto">
+      Hiển thị <%= Math.min(totalItems, (curPage - 1) * itemLimit + 1) %>-<%= Math.min(totalItems, curPage * itemLimit) %> / <%= totalItems %> mục (Trang <%= curPage %>/<%= pageCount %>)
+    </span>
+  <% } %>
+</div>
+<% } else if (typeof total !== 'undefined' && totalItems > 0) { %>
+  <div style="margin-top:12px;color:var(--muted);font-size:12.5px">
+    Hiển thị <%= totalItems %> mục
+  </div>
+<% } %>

@@ -1,0 +1,23 @@
+<% if (typeof flash !== 'undefined' && flash && flash.length) { %>
+  <div class="flash-stack">
+    <% for (const f of flash) { %>
+      <div class="flash flash-<%= f.type %>">
+        <span><%= f.message %></span>
+        <% if (f.details && f.details.shortages) { %>
+          <ul class="flash-detail">
+            <% for (const s of f.details.shortages) { %>
+              <li><%= s.item %>: cần <%= s.want %>, còn <%= s.on_hand %></li>
+            <% } %>
+          </ul>
+        <% } %>
+        <% if (f.details && f.details.conflicts) { %>
+          <ul class="flash-detail">
+            <% for (const c of f.details.conflicts) { %>
+              <li>Booking #<%= c.booking_id %> · <%= c.source_type %> · <%= helpers.fmtDateTime(c.start_at) %> → <%= helpers.fmtDateTime(c.end_at) %></li>
+            <% } %>
+          </ul>
+        <% } %>
+      </div>
+    <% } %>
+  </div>
+<% } %>

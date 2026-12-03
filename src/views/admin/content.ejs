@@ -1,0 +1,44 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <h1>Nội dung website</h1>
+  <div class="sub">Chỉ nội dung PUBLISHED mới hiển thị công khai</div>
+</div>
+
+<% for (const p of pages) { %>
+  <div class="panel">
+    <form method="post" action="/app/admin/content/<%= p.id %>">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="grid grid-3">
+        <div class="field">
+          <label>Slug</label>
+          <input type="text" value="<%= p.slug %>" disabled>
+        </div>
+        <div class="field">
+          <label class="req">Tiêu đề</label>
+          <input name="title" type="text" required maxlength="200" value="<%= p.title %>">
+        </div>
+        <div class="field">
+          <label class="req">Trạng thái</label>
+          <select name="status">
+            <option value="DRAFT" <%= p.status === 'DRAFT' ? 'selected' : '' %>>Bản nháp</option>
+            <option value="PUBLISHED" <%= p.status === 'PUBLISHED' ? 'selected' : '' %>>Đã xuất bản</option>
+            <option value="HIDDEN" <%= p.status === 'HIDDEN' ? 'selected' : '' %>>Đã ẩn</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label class="req">Nội dung</label>
+        <textarea name="body" rows="6" required><%= p.body %></textarea>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-sm" type="submit">Lưu</button>
+        <span class="small muted"><%= p.page_type %> · cập nhật <%= helpers.fmtDateTime(p.updated_at) %></span>
+      </div>
+    </form>
+  </div>
+<% } %>
+
+<%- include('../partials/pager') %>
+
+<%- include('../partials/int-foot') %>

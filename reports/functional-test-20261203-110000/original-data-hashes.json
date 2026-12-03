@@ -1,0 +1,14 @@
+[
+    {
+        "Path":  "C:\\hocAI\\duancuoimonAI\\data\\app.db",
+        "Hash":  "04EACE5F830882940A28FAFEF59958168A7749A659A8DE800A68F28B082C9473"
+    },
+    {
+        "Path":  "C:\\hocAI\\duancuoimonAI\\data\\app.db-shm",
+        "Hash":  "FD4C9FDA9CD3F9AE7C962B0DDF37232294D55580E1AA165AA06129B8549389EB"
+    },
+    {
+        "Path":  "C:\\hocAI\\duancuoimonAI\\data\\app.db-wal",
+        "Hash":  "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    }
+]

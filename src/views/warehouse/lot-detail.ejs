@@ -1,0 +1,180 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <div>
+    <h1>Lô <span class="mono"><%= lot.code %></span></h1>
+    <div class="sub">
+      <%= lot.customer.name %> ·
+      <span class="badge badge-<%= helpers.statusTone(lot.status) %>"><%= helpers.statusLabel(lot.status) %></span>
+      · <%= ageDays %> ngày lưu
+    </div>
+  </div>
+  <a class="btn btn-ghost" href="/app/sales/orders/<%= lot.order_id %>">Mở đơn</a>
+</div>
+
+<div class="panel">
+  <h3>Tồn theo dòng hàng</h3>
+  <table>
+    <thead>
+      <tr><th>Đóng</th><th>Mã hàng</th><th>Tên hàng</th><th>Đơn vị</th><th class="num">Dự kiến</th><th class="num">Nhập</th><th class="num">Xuất</th><th class="num">Tồn</th></tr>
+    </thead>
+    <tbody>
+      <% for (const l of lot.lines) { %>
+        <tr>
+          <td class="muted"><%= l.line_no %></td>
+          <td class="mono small"><%= l.item_code %></td>
+          <td><%= l.item_name %></td>
+          <td class="small"><%= l.unit %></td>
+          <td class="num"><%= helpers.num(l.expected_qty) %></td>
+          <td class="num"><%= helpers.num(l.qty_in) %></td>
+          <td class="num"><%= helpers.num(l.qty_out) %></td>
+          <td class="num"><strong><%= helpers.num(l.on_hand) %></strong></td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+  <p class="small muted" style="margin-top:8px">Không cộng các đơn vị khác nhau thành một tổng số lượng chung.</p>
+</div>
+
+<% if (permissions.includes('whdoc.write') && !['COMPLETED','CANCELLED'].includes(lot.order.status)) { %>
+<div class="grid grid-2">
+  <div class="panel">
+    <h3>Lập phiếu nhập</h3>
+    <form method="post" action="/app/warehouse/lots/<%= lot.id %>/inbound">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div id="in-rows">
+        <div data-row class="grid grid-3" style="margin-bottom:8px">
+          <div class="field">
+            <label class="req">Đóng hang</label>
+            <select name="lot_line_id">
+              <option value="">-- Chọn --</option>
+              <% for (const l of lot.lines) { %>
+                <option value="<%= l.id %>"><%= l.item_name %> (<%= l.unit %>)</option>
+              <% } %>
+            </select>
+          </div>
+          <div class="field"><label class="req">Số lượng thực nhận</label><input name="qty" type="number" min="1" step="1"></div>
+          <div class="field"><label>Ghi chú</label><input name="line_note" type="text" maxlength="500"></div>
+        </div>
+        <template>
+          <div data-row class="grid grid-3" style="margin-bottom:8px">
+            <div class="field">
+              <label>Đóng hang</label>
+              <select name="lot_line_id">
+                <option value="">-- Chọn --</option>
+                <% for (const l of lot.lines) { %>
+                  <option value="<%= l.id %>"><%= l.item_name %> (<%= l.unit %>)</option>
+                <% } %>
+              </select>
+            </div>
+            <div class="field"><label>Số lượng</label><input name="qty" type="number" min="1" step="1"></div>
+            <div class="field"><label>Ghi chú</label><input name="line_note" type="text" maxlength="500"></div>
+          </div>
+        </template>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" data-add-row="#in-rows">+ Thêm dòng</button>
+      <div class="grid grid-2" style="margin-top:10px">
+        <div class="field"><label>Người giao</label><input name="counterparty" type="text" maxlength="200"></div>
+        <div class="field"><label>Thời điểm nhận</label><input name="occurred_at" type="datetime-local"></div>
+      </div>
+      <button class="btn btn-sm" type="submit">Lập phiếu nhập (DRAFT)</button>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h3>Lập phiếu xuất</h3>
+    <form method="post" action="/app/warehouse/lots/<%= lot.id %>/outbound">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div id="out-rows">
+        <div data-row class="grid grid-3" style="margin-bottom:8px">
+          <div class="field">
+            <label class="req">Đóng hang</label>
+            <select name="lot_line_id">
+              <option value="">-- Chọn --</option>
+              <% for (const l of lot.lines) { %>
+                <option value="<%= l.id %>"><%= l.item_name %> (tồn <%= l.on_hand %> <%= l.unit %>)</option>
+              <% } %>
+            </select>
+          </div>
+          <div class="field"><label class="req">Số lượng xuất</label><input name="qty" type="number" min="1" step="1"></div>
+          <div class="field"><label>Ghi chú</label><input name="line_note" type="text" maxlength="500"></div>
+        </div>
+        <template>
+          <div data-row class="grid grid-3" style="margin-bottom:8px">
+            <div class="field">
+              <label>Đóng hang</label>
+              <select name="lot_line_id">
+                <option value="">-- Chọn --</option>
+                <% for (const l of lot.lines) { %>
+                  <option value="<%= l.id %>"><%= l.item_name %></option>
+                <% } %>
+              </select>
+            </div>
+            <div class="field"><label>Số lượng</label><input name="qty" type="number" min="1" step="1"></div>
+            <div class="field"><label>Ghi chú</label><input name="line_note" type="text" maxlength="500"></div>
+          </div>
+        </template>
+      </div>
+      <button type="button" class="btn btn-ghost btn-sm" data-add-row="#out-rows">+ Thêm dòng</button>
+      <div class="grid grid-2" style="margin-top:10px">
+        <div class="field"><label>Người nhận</label><input name="counterparty" type="text" maxlength="200"></div>
+        <div class="field"><label>Thời điểm xuất</label><input name="occurred_at" type="datetime-local"></div>
+      </div>
+      <div class="field">
+        <label for="transport_order_id">Liên kết đơn vận tải (tùy chọn)</label>
+        <select id="transport_order_id" name="transport_order_id">
+          <option value="">-- Không liên kết --</option>
+          <% for (const o of transportOrders) { %>
+            <option value="<%= o.id %>"><%= o.code %></option>
+          <% } %>
+        </select>
+        <div class="hint">Chỉ đơn vận tải cùng khách, chưa hủy, điểm lấy là kho.</div>
+      </div>
+      <button class="btn btn-sm" type="submit">Lập phiếu xuất (DRAFT)</button>
+    </form>
+  </div>
+</div>
+<% } %>
+
+<div class="panel">
+  <h3>Chứng từ</h3>
+  <% if (docs.length === 0) { %>
+    <p class="muted small">Chưa có chứng từ nào.</p>
+  <% } else { %>
+    <table>
+      <thead><tr><th>Mã</th><th>Loại</th><th>Trạng thái</th><th>Nguồn</th><th>Thời điểm</th><th>Người tạo</th><th></th></tr></thead>
+      <tbody>
+        <% for (const d of docs) { %>
+          <tr>
+            <td class="mono"><a href="/app/warehouse/docs/<%= d.id %>"><%= d.code %></a></td>
+            <td class="small"><%= helpers.docTypeLabel(d.doc_type) %></td>
+            <td><span class="badge badge-<%= helpers.statusTone(d.status) %>"><%= helpers.statusLabel(d.status) %></span></td>
+            <td class="small"><%= d.source_doc_id ? '#' + d.source_doc_id : '—' %></td>
+            <td class="small nowrap"><%= helpers.fmtDateTime(d.occurred_at) %></td>
+            <td class="small"><%= d.created_by_name || '—' %></td>
+            <td class="right"><a class="small" href="/app/warehouse/docs/<%= d.id %>">Xem</a></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<% if (permissions.includes('lot.complete') && lot.status === 'IN_STORAGE') { %>
+<div class="panel">
+  <h3>Kết thúc dịch vụ kho</h3>
+  <p class="small muted">Chỉ kết thúc khi mọi dòng tồn bằng 0, không còn phiếu nhập và không còn phụ phí chờ duyệt.</p>
+  <form method="post" action="/app/warehouse/lots/<%= lot.id %>/complete">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field">
+      <label style="font-weight:400">
+        <input type="checkbox" name="confirm_no_more_inbound" value="1" style="width:auto">
+        Xác nhận không còn đợt nhận hàng tiếp theo
+      </label>
+    </div>
+    <button class="btn btn-ok" type="submit">Kết thúc</button>
+  </form>
+</div>
+<% } %>
+
+<%- include('../partials/int-foot') %>

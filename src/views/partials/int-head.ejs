@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title %> · <%= appName %></title>
+  <link rel="stylesheet" href="/assets/app.css?v=<%= typeof assetVer !== 'undefined' ? assetVer : '20261125a' %>">
+</head>
+<body class="internal">
+<header class="topbar">
+  <a class="brand" href="/app"><%= appName %></a>
+  <nav class="topnav">
+    <a href="/app">Tổng quan</a>
+    <% if (permissions.includes('request.read')) { %><a href="/app/sales/requests">Kinh doanh</a><% } %>
+    <% if (permissions.includes('trip.read') || permissions.includes('rental.read')) { %><a href="/app/dispatch/trips">Điều phối</a><% } %>
+    <% if (permissions.includes('lot.read')) { %><a href="/app/warehouse/lots">Kho</a><% } %>
+    <% if (permissions.includes('receivable.read')) { %><a href="/app/finance">Tài chính</a><% } %>
+    <% if (permissions.includes('user.manage') || permissions.includes('audit.read')) { %><a href="/app/admin/users">Quản trị</a><% } %>
+    <% if (permissions.includes('ai.oka.use')) { %><a href="/app/assistant">Trợ lý AI</a><% } %>
+  </nav>
+  <div class="userbox">
+    <% if (currentUser) { %>
+      <span class="uname"><%= currentUser.display_name %></span>
+      <span class="roles"><%= currentUser.roles.map(r => helpers.roleLabel(r)).join(', ') %></span>
+      <form method="post" action="/auth/logout" class="inline">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="btn btn-sm btn-ghost" type="submit">Đăng xuất</button>
+      </form>
+    <% } %>
+  </div>
+</header>
+<main class="content">
+  <%- include('flash') %>

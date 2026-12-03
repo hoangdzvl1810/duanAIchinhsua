@@ -1,0 +1,28 @@
+</main>
+<% if (typeof permissions !== 'undefined' && permissions.includes('ai.oka.use') && typeof currentPath !== 'undefined' && currentPath !== '/app/assistant') { %>
+<div class="ai-widget" id="ai-quick-widget" data-csrf="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+  <button type="button" class="btn btn-sm ai-widget-toggle" id="ai-widget-toggle" aria-expanded="false">Trợ lý tri thức (AI)</button>
+  <div class="ai-widget-drawer" id="ai-widget-drawer" hidden>
+    <div class="ai-widget-head">
+      <div>
+        <strong>Trợ lý nghiệp vụ (OKA-01 · A0)</strong>
+        <div class="small muted">Chỉ tra cứu tài liệu ACTIVE theo quyền</div>
+      </div>
+      <div class="btn-row">
+        <a href="/app/assistant" class="small">Mở rộng</a>
+        <button type="button" class="btn btn-ghost btn-sm" id="ai-widget-close">Đóng</button>
+      </div>
+    </div>
+    <form id="oka-drawer-form" data-oka-form data-csrf="<%= typeof csrfToken !== 'undefined' ? csrfToken : '' %>">
+      <div class="field" style="margin-bottom:8px">
+        <textarea name="question" rows="2" maxlength="1000" required placeholder="Hỏi nhanh policy, SOP hoặc biểu mẫu..."></textarea>
+      </div>
+      <button type="submit" class="btn btn-sm">Hỏi trợ lý</button>
+    </form>
+    <div id="oka-drawer-result" class="ai-result-box" style="display:none;margin-top:10px"></div>
+  </div>
+</div>
+<% } %>
+<script src="/assets/app.js?v=<%= typeof assetVer !== 'undefined' ? assetVer : '20261125a' %>" defer></script>
+</body>
+</html>

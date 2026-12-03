@@ -1,0 +1,14 @@
+{
+  "suite": "qa-probe",
+  "command": "node --experimental-sqlite scripts/qa-probe.js",
+  "cwd": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work",
+  "exitCode": 0,
+  "timedOut": false,
+  "durationSeconds": 4.947,
+  "stdout": "logs\\qa-probe.stdout.log",
+  "stderr": "logs\\qa-probe.stderr.log",
+  "dataDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\qa-probe\\data",
+  "dbFile": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\qa-probe\\data\\app.db",
+  "tempDir": "C:\\hocAI\\duancuoimonAI\\reports\\functional-test-20261203-110000\\work\\foundation-state\\qa-probe\\tmp",
+  "aiEnabled": false
+}

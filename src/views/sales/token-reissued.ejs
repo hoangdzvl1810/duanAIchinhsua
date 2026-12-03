@@ -1,0 +1,16 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <h1>Mã tra cứu mới</h1>
+</div>
+
+<div class="flash flash-success">Đã cấp lại mã tra cứu. Mã cũ mất hiệu lực ngay lập tức.</div>
+
+<div class="panel">
+  <p><strong>Yêu cầu:</strong> <span class="mono"><%= request.code %></span></p>
+  <p class="small">Chuyển mã này cho khách qua kênh đã xác minh. Mã chỉ hiển thị một lần và không được lưu trong nhật ký.</p>
+  <div class="token-box"><%= token %></div>
+  <a class="btn btn-ghost" href="/app/sales/requests/<%= request.id %>">Về yêu cầu</a>
+</div>
+
+<%- include('../partials/int-foot') %>

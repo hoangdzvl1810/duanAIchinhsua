@@ -1,0 +1,71 @@
+<%- include('../partials/int-head') %>
+
+<div class="page-head">
+  <h1>Tài khoản</h1>
+</div>
+
+<div class="panel panel-tight">
+  <table>
+    <thead><tr><th>Tên đăng nhập</th><th>Tên hiển thị</th><th>Vai trò</th><th>Trạng thái</th><th>Đăng nhập cuối</th><th>Thao tác</th></tr></thead>
+    <tbody>
+      <% for (const u of users) { %>
+        <tr>
+          <td class="mono"><%= u.username %></td>
+          <td><%= u.display_name %></td>
+          <td class="small">
+            <form method="post" action="/app/admin/users/<%= u.id %>/roles" class="inline-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <% for (const r of Object.keys(ROLES)) { %>
+                <label style="font-weight:400;font-size:12px;margin-right:6px">
+                  <input type="checkbox" name="roles" value="<%= r %>" style="width:auto" <%= u.roles.includes(r) ? 'checked' : '' %>>
+                  <%= r %>
+                </label>
+              <% } %>
+              <button class="btn btn-sm btn-ghost" type="submit">Lưu</button>
+            </form>
+          </td>
+          <td><span class="badge badge-<%= helpers.statusTone(u.status) %>"><%= helpers.statusLabel(u.status) %></span></td>
+          <td class="small"><%= u.last_login_at ? helpers.fmtDateTime(u.last_login_at) : '—' %></td>
+          <td>
+            <form method="post" action="/app/admin/users/<%= u.id %>/status" class="inline-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input type="hidden" name="status" value="<%= u.status === 'ACTIVE' ? 'LOCKED' : 'ACTIVE' %>">
+              <button class="btn btn-sm btn-ghost" type="submit"><%= u.status === 'ACTIVE' ? 'Khoa' : 'Mo khoa' %></button>
+            </form>
+            <form method="post" action="/app/admin/users/<%= u.id %>/reset-password" class="inline-form">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <input name="password" type="password" placeholder="Mật khẩu mới" style="width:110px;font-size:12px" required minlength="8">
+              <button class="btn btn-sm btn-ghost" type="submit">Đặt lại</button>
+            </form>
+          </td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+</div>
+
+<%- include('../partials/pager') %>
+
+<div class="panel">
+  <h2>Thêm tài khoản</h2>
+  <form method="post" action="/app/admin/users" class="grid grid-2">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="field"><label class="req">Tên đăng nhập</label><input name="username" type="text" required maxlength="40"></div>
+    <div class="field"><label class="req">Tên hiển thị</label><input name="display_name" type="text" required maxlength="200"></div>
+    <div class="field"><label class="req">Mật khẩu ban đầu</label><input name="password" type="password" required minlength="8"></div>
+    <div class="field">
+      <label>Vai trò</label>
+      <div>
+        <% for (const r of Object.keys(ROLES)) { %>
+          <label style="font-weight:400;font-size:12.5px;margin-right:8px">
+            <input type="checkbox" name="roles" value="<%= r %>" style="width:auto"> <%= r %>
+          </label>
+        <% } %>
+      </div>
+    </div>
+    <div class="field" style="align-self:end"><button class="btn" type="submit">Tạo tài khoản</button></div>
+  </form>
+  <p class="small muted">Người dùng phải đổi mật khẩu khi đăng nhập lần đầu. Không thể khóa hoặc bỏ quyền của tài khoản ADM hoạt động cuối cùng.</p>
+</div>
+
+<%- include('../partials/int-foot') %>

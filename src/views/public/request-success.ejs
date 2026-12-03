@@ -1,0 +1,27 @@
+<%- include('../partials/pub-head') %>
+
+<h1>Đã tiếp nhận yêu cầu</h1>
+
+<div class="panel">
+  <p><strong>Mã yêu cầu:</strong> <span class="mono"><%= code %></span></p>
+  <p><strong>Thời điểm:</strong> <%= helpers.fmtDateTime(request.created_at) %></p>
+  <p><strong>Loại dịch vụ:</strong> <%= helpers.serviceLabel(request.service_type) %></p>
+  <p><strong>Tóm tắt nhu cầu:</strong> <%= helpers.requestSummary(request) %></p>
+  <p><strong>Liên hệ:</strong> <%= request.contact_name %> · <%= request.phone %></p>
+</div>
+
+<div class="panel">
+  <h3>Mã tra cứu cua ban</h3>
+  <p class="small">Lưu lại mã này để tra cứu tiến độ về sau. Đây là thông tin riêng, không chia sẻ cho người khác.</p>
+  <div class="token-box"><%= token %></div>
+  <p class="small muted">Mã tra cứu chỉ hiển thị một lần. Nếu mất, vui lòng liên hệ công ty để được cấp lại sau khi xác minh.</p>
+</div>
+
+<div class="panel">
+  <p class="small"><strong>Lưu y:</strong> Hệ thống đã <em>tiếp nhận</em> yêu cầu. Đây chưa phải xác nhận cung cấp dịch vụ, chưa giữ xe và chưa chốt giá.</p>
+  <p class="small">Công ty sẽ liên hệ qua điện thoại <strong><%= request.phone %></strong>.</p>
+  <a class="btn" href="/tra-cuu">Tra cứu tiến độ</a>
+  <a class="btn btn-ghost" href="/">Về trang chủ</a>
+</div>
+
+<%- include('../partials/pub-foot') %>
