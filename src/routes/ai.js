@@ -207,7 +207,7 @@ module.exports = function aiRoutes(db) {
       }
       const data = json.data;
       const runId = gateway.recordRun(db, {
-        useCase: 'WAA-01',
+        useCase,
         modelVersion: data.model_version || 'waa-py',
         promptVersion: data.prompt_version || 'waa-v1',
         providerMode: data.provider_mode === 'llm' ? 'PYTHON_LLM' : 'PYTHON_OFFLINE',
@@ -215,7 +215,7 @@ module.exports = function aiRoutes(db) {
         latencyMs: Date.now() - t0,
         inputRef: `${entityType}:${entityId || 'batch'}`,
         actor,
-        outputSummary: { agent_code: data.agent_code, trace_steps: (data.trace || []).length },
+        output: { agent_code: data.agent_code, trace_steps: (data.trace || []).length },
       });
       let pending = null;
       if (data.pending_action_proposal) {
@@ -318,10 +318,14 @@ module.exports = function aiRoutes(db) {
     try {
       const pendingSurcharges = db.prepare("SELECT COUNT(*) AS c FROM order_surcharges WHERE status = 'PENDING'").get().c;
       const pendingAdj = db.prepare("SELECT COUNT(*) AS c FROM warehouse_documents WHERE doc_type = 'ADJUST' AND status = 'DRAFT'").get().c;
+      const overdue = db.prepare(`
+        SELECT COUNT(*) AS c FROM rental_records
+        WHERE status = 'HANDED_OVER' AND julianday(period_end) < julianday('now')
+      `).get().c;
       const result = await callPythonWaa('/v1/waa/05', {
         eod_metrics: {
-          missing_evidence_count: Number(req.body.missing_evidence_count || 0),
-          overdue_rentals_count: Number(req.body.overdue_rentals_count || 0),
+          missing_evidence_count: null, // Chưa có định nghĩa đầy đủ cho mọi loại chứng từ.
+          overdue_rentals_count: overdue,
           pending_surcharges_count: pendingSurcharges,
           pending_adjustments_count: pendingAdj,
         },

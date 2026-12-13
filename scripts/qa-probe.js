@@ -108,11 +108,7 @@ async function uploadForm(jar, p, { phase, filename, mime, buffer, csrfToken, ac
  * khong tinh vao exit code. Chi them vao day khi da co ket luan cua team lead
  * va da ghi trong reports/qa-audit.md.
  */
-const EXPECTED_GAP = {
-  'ADM-03-CATALOG':
-    'ADM-03 (Must) chua trien khai: can bang catalogs/catalog_items + route + view; '
-    + 'ngoai pham vi ENG-01 (xem reports/qa-audit.md muc 8.7)',
-};
+const EXPECTED_GAP = {};
 
 const PROBES = [];
 const results = [];

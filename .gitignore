@@ -13,3 +13,5 @@ backups/
 __pycache__/
 *.pyc
 reports/functional-test-*/work/
+
+*.tsbuildinfo

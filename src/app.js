@@ -147,6 +147,18 @@ function createApp(options = {}) {
 
   app.use('/', require('./routes/public')(db));
   app.use('/auth', require('./routes/auth')(db));
+  app.use('/api/ops', require('./routes/ops-api')(db));
+  if (options.serveOpsUi !== false) {
+    const dist = path.join(__dirname, '..', 'frontend', 'dist');
+    const indexFile = path.join(dist, 'index.html');
+    if (fs.existsSync(indexFile)) {
+      app.use('/ops-ui/assets', express.static(path.join(dist, 'assets'), { immutable: true, maxAge: '1y' }));
+      app.get(['/ops-ui', '/ops-ui/orders', '/ops-ui/orders/:id'], (_req, res) => {
+        res.set('Cache-Control', 'no-cache').sendFile(indexFile);
+      });
+    }
+  }
+
   // P0-2/P0-3: hanh dong tren don nam o goc '/app' (khop action cua view).
   app.use('/app', requireAuth, require('./routes/orders')(db));
   app.use('/app', requireAuth, require('./routes/dashboard')(db));

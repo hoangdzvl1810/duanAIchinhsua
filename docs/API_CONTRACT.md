@@ -202,3 +202,12 @@ Mount gate: `requireAuth` + `requireAnyPermission(['user.manage', 'catalog.manag
 | `POST /app/admin/content/:id` | `content.manage` (`ADM`) | `title`, `body`, `status`, `version` (blocks hiding sole `SERVICE` or `CONTACT`) | `302 /app/admin/content` | `403`, `404`, `409` |
 | `GET /app/admin/dashboard-detail` | `dashboard.read` + `canAccessDashboardMetric` | `?metric`, `?from`, `?to`, `?page` | `200` scoped drill-down | `400` bad date, `403` |
 | `GET /app/admin/export` | `report.export` + `canExportReportKind` | `?kind` (`orders\|receivables\|schedule\|stock`) + active filters | `200` `text/csv; charset=utf-8` (BOM + metadata header) | `400` bad kind, `403` |
+
+
+## React read-only order pilot
+
+The optional React page at `/ops-ui` uses the existing Express session, not demo roles.
+`GET /api/ops/session` returns the current user and CSRF token. `POST /auth/login`
+with JSON-only Accept uses the same authentication and cookie as the EJS form.
+`GET /api/ops/orders?page=1` and `GET /api/ops/orders/:id` require `order.read`
+and return only the order summary fields; no full customer or quote snapshot is exposed.

@@ -78,24 +78,19 @@ def _call_9router_summary(system_prompt: str, user_prompt: str) -> tuple[str | N
     if not cfg["configured"]:
         return None, {"provider_mode": "fallback", "model_version": "deterministic-rules", "error": "LLM not configured"}
 
-    last_err = None
-    for attempt in range(MAX_RETRIES + 1):
-        res = gateway.call_chat_completion(
-            [
-                {"role": "system", "content": system_prompt},
-                {"role": "user", "content": user_prompt},
-            ],
-            temperature=0.1,
-            max_tokens=450,
-        )
-        if res.get("ok") and res.get("content"):
-            return str(res["content"]).strip(), {
-                "provider_mode": "llm",
-                "model_version": res.get("model") or cfg["model"],
-                "attempt": attempt + 1,
-            }
-        last_err = res.get("error") or "LLM_ERROR"
-    return None, {"provider_mode": "fallback", "model_version": "deterministic-rules", "error": last_err}
+    # The gateway already performs bounded retries; do not multiply them here.
+    res = gateway.call_chat_completion(
+        [{"role": "system", "content": system_prompt}, {"role": "user", "content": user_prompt}],
+        temperature=0.1,
+        max_tokens=450,
+    )
+    if res.get("ok") and res.get("content"):
+        return str(res["content"]).strip(), {
+            "provider_mode": "llm",
+            "model_version": res.get("model") or cfg["model"],
+        }
+    return None, {"provider_mode": "fallback", "model_version": "deterministic-rules",
+                  "error": res.get("error_code") or "LLM_ERROR"}
 
 
 def _trace_step(step: int, tool: str, status: str, latency_ms: int, summary: str, source: str = "system", error: str | None = None) -> dict[str, Any]:
@@ -379,18 +374,20 @@ def run_waa05_eod_reconciliation(
 
     # Step 1: Read deterministic EOD query snapshot
     s1 = time.perf_counter()
-    missing_evidence_cnt = int(eod_metrics.get("missing_evidence_count") or 0)
+    raw_evidence_count = eod_metrics.get("missing_evidence_count")
+    missing_evidence_cnt = raw_evidence_count if isinstance(raw_evidence_count, int) and not isinstance(raw_evidence_count, bool) and raw_evidence_count >= 0 else None
+    unknown_metrics = ["missing_evidence_count"] if missing_evidence_cnt is None else []
     overdue_rentals_cnt = int(eod_metrics.get("overdue_rentals_count") or 0)
     pending_surcharges_cnt = int(eod_metrics.get("pending_surcharges_count") or 0)
     pending_adjustments_cnt = int(eod_metrics.get("pending_adjustments_count") or 0)
-    total_exceptions = missing_evidence_cnt + overdue_rentals_cnt + pending_surcharges_cnt + pending_adjustments_cnt
+    total_exceptions = (missing_evidence_cnt or 0) + overdue_rentals_cnt + pending_surcharges_cnt + pending_adjustments_cnt
     trace.append(_trace_step(1, "fetch_entity_context", "OK", int((time.perf_counter() - s1) * 1000),
-                             f"Tổng hợp snapshot cuối ngày: {total_exceptions} ngoại lệ cần kiểm tra"))
+                             f"Tổng hợp snapshot cuối ngày: {total_exceptions} ngoại lệ đã xác định cần kiểm tra"))
 
     # Step 2: Group by owner
     s2 = time.perf_counter()
     checklist = [
-        {"owner": "DSP", "item": f"Chuyến/thuê thiếu bằng chứng hoặc quá hạn: {missing_evidence_cnt + overdue_rentals_cnt}"},
+        {"owner": "DSP", "item": f"Thuê xe quá hạn: {overdue_rentals_cnt}; thiếu bằng chứng: {missing_evidence_cnt if missing_evidence_cnt is not None else 'chưa xác định'}"},
         {"owner": "MGR", "item": f"Phụ phí & điều chỉnh kho chờ duyệt: {pending_surcharges_cnt + pending_adjustments_cnt}"},
     ]
     trace.append(_trace_step(2, "evaluate_deterministic_rules", "OK", int((time.perf_counter() - s2) * 1000),
@@ -400,13 +397,13 @@ def run_waa05_eod_reconciliation(
     s3 = time.perf_counter()
     sys_p = (
         "Bạn là trợ lý đối soát cuối ngày (WAA-05). Hãy tóm tắt ngắn gọn các ngoại lệ cuối ngày "
-        "dựa trên số liệu chuẩn từ hệ thống. KHÔNG tự sửa tồn kho hoặc khoản thu."
+        "dựa trên số liệu chuẩn từ hệ thống. Giá trị null là chưa xác định, không phải 0. KHÔNG tự sửa tồn kho hoặc khoản thu."
     )
     usr_p = json.dumps(eod_metrics, ensure_ascii=False)
     llm_text, llm_meta = _call_9router_summary(sys_p, usr_p)
     eod_summary = llm_text or (
-        f"Đối soát cuối ngày phát hiện {total_exceptions} ngoại lệ "
-        f"(Thiếu bằng chứng: {missing_evidence_cnt}, Thuê xe quá hạn: {overdue_rentals_cnt}, "
+        f"Đối soát cuối ngày phát hiện {total_exceptions} ngoại lệ đã xác định "
+        f"(Thiếu bằng chứng: {missing_evidence_cnt if missing_evidence_cnt is not None else 'chưa xác định'}, Thuê xe quá hạn: {overdue_rentals_cnt}, "
         f"Chờ duyệt: {pending_surcharges_cnt + pending_adjustments_cnt})."
     )
     trace.append(_trace_step(3, "draft_agent_proposal", "OK" if llm_text else "FALLBACK",
@@ -418,6 +415,7 @@ def run_waa05_eod_reconciliation(
         "agent_code": "WAA-05",
         "status": "AWAITING_APPROVAL",
         "total_exceptions": total_exceptions,
+        "unknown_metrics": unknown_metrics,
         "checklist": checklist,
         "eod_summary": eod_summary,
         "trace": trace,
@@ -430,7 +428,7 @@ def run_waa05_eod_reconciliation(
         "pending_action_proposal": {
             "action_type": "EOD_RECON_SIGN_OFF",
             "approver_role": "MGR",
-            "before": {"eod_closed": False, "total_exceptions": total_exceptions},
+            "before": {"eod_closed": False, "total_exceptions": total_exceptions, "unknown_metrics": unknown_metrics},
             "after": {"eod_closed": True, "checklist_count": len(checklist)},
         },
     }

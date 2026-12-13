@@ -5,8 +5,8 @@
   "description": "He thong quan ly van tai - cho thue xe - kho trung chuyen (theo SRS 00-08)",
   "main": "src/server.js",
   "scripts": {
-    "start": "npm --prefix frontend run dev",
-    "dev": "npm --prefix frontend run dev",
+    "start": "node --experimental-sqlite src/server.js",
+    "dev": "node --experimental-sqlite --watch src/server.js",
     "start:legacy": "node --experimental-sqlite src/server.js --legacy-ejs",
     "dev:legacy": "node --experimental-sqlite --watch src/server.js --legacy-ejs",
     "ai:py": "python ai_service/server.py",
@@ -21,7 +21,9 @@
     "test:e2e:ui": "node --experimental-sqlite scripts/test-e2e-ui.js",
     "frontend:dev": "npm --prefix frontend run dev",
     "frontend:build": "npm --prefix frontend run build",
-    "frontend:preview": "npm --prefix frontend run preview"
+    "frontend:preview": "npm --prefix frontend run preview",
+    "test:ops": "node --experimental-sqlite --test tests/real-ops.test.js",
+    "test:check": "npm run frontend:build && npm test && npm run test:py && node --test tests/ai-runtime-config.test.js && npm run test:ops && node --experimental-sqlite scripts/test-recovery.js"
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

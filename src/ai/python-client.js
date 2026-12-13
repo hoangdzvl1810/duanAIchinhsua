@@ -16,10 +16,10 @@ function getConfig() {
     ? String(process.env.AI_PYTHON_URL).trim()
     : 'http://127.0.0.1:8000';
   const url = rawUrl && rawUrl.toLowerCase() !== 'off' ? rawUrl.replace(/\/+$/, '') : '';
-  const rawTimeout = Number(process.env.AI_PYTHON_TIMEOUT_MS || 5500);
+  const rawTimeout = Number(process.env.AI_PYTHON_TIMEOUT_MS || 30000);
   const timeoutMs = Number.isFinite(rawTimeout) && rawTimeout >= 400 && rawTimeout <= 60000
     ? rawTimeout
-    : 5500;
+    : 30000;
   return {
     enabled: enabled && Boolean(url),
     url,

@@ -504,7 +504,7 @@ CREATE TABLE IF NOT EXISTS counters (
 -- ---------- Stage 2 AI: Observability, Feedback, Knowledge Base (SRI & OKA) ----------
 CREATE TABLE IF NOT EXISTS ai_runs (
   id             INTEGER PRIMARY KEY AUTOINCREMENT,
-  use_case       TEXT NOT NULL CHECK (use_case IN ('SRI-01_04','OKA-01','WAA-01')),
+  use_case       TEXT NOT NULL CHECK (use_case IN ('SRI-01_04','OKA-01','WAA-01','WAA-02','WAA-03','WAA-04','WAA-05')),
   model_version  TEXT NOT NULL,
   prompt_version TEXT NOT NULL,
   index_version  TEXT,
@@ -524,7 +524,7 @@ CREATE INDEX IF NOT EXISTS idx_ai_runs_actor ON ai_runs(actor_id, created_at);
 CREATE TABLE IF NOT EXISTS ai_feedback (
   id             INTEGER PRIMARY KEY AUTOINCREMENT,
   run_id         INTEGER NOT NULL REFERENCES ai_runs(id),
-  use_case       TEXT NOT NULL CHECK (use_case IN ('SRI-01_04','OKA-01','WAA-01')),
+  use_case       TEXT NOT NULL CHECK (use_case IN ('SRI-01_04','OKA-01','WAA-01','WAA-02','WAA-03','WAA-04','WAA-05')),
   decision       TEXT NOT NULL CHECK (decision IN ('ACCEPTED','EDITED','REJECTED','HELPFUL','INACCURATE','MISSING')),
   corrected_json TEXT,
   note           TEXT,

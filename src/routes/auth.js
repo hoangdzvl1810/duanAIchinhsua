@@ -18,6 +18,7 @@ module.exports = function authRoutes(db) {
   });
 
   router.post('/login', (req, res, next) => {
+    const json = req.accepts('json') && !req.accepts('html');
     try {
       const user = auth.login(db, req.body.username, req.body.password);
       const nextUrl = safeNext(req.body.next);
@@ -27,6 +28,7 @@ module.exports = function authRoutes(db) {
         req.session.sessionVersion = user.session_version ?? 1;
         req.session.lastActivityAt = new Date().toISOString();
         req.session.csrf = null;
+        if (json) return res.json({ ok: true, mustChangePassword: !!user.must_change_password });
         if (user.must_change_password) {
           const qs = nextUrl ? `?next=${encodeURIComponent(nextUrl)}` : '';
           return res.redirect(`/auth/change-password${qs}`);
@@ -34,7 +36,7 @@ module.exports = function authRoutes(db) {
         return res.redirect(nextUrl || '/app');
       });
     } catch (err) {
-      if (err.status === 400 || err.status === 429) {
+      if (!json && (err.status === 400 || err.status === 429)) {
         return res.status(err.status).render('auth/login', {
           title: 'Đăng nhập',
           error: err.message,

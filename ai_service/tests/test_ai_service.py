@@ -87,6 +87,21 @@ class PythonAIServiceTest(unittest.TestCase):
         self.assertTrue(len(res["sop_citations"]) >= 1)
         self.assertIn("Báo giá và lịch xe chính thức", res["draft_customer_message"])
 
+    def test_eod_reports_unknown_evidence(self):
+        from unittest.mock import patch
+        from ai_service import waa_agents
+        with patch.object(waa_agents, "_call_9router_summary",
+                          return_value=(None, {"provider_mode": "fallback", "model_version": "test"})):
+            result = waa_agents.run_waa05_eod_reconciliation(None, {
+                "missing_evidence_count": None,
+                "overdue_rentals_count": 2,
+                "pending_surcharges_count": 1,
+                "pending_adjustments_count": 0,
+            }, ["FIN"])
+        self.assertEqual(result["total_exceptions"], 3)
+        self.assertEqual(result["unknown_metrics"], ["missing_evidence_count"])
+        self.assertIn("chưa xác định", result["eod_summary"])
+
     def test_http_server_endpoints(self) -> None:
         srv, _ = server.create_server(host="127.0.0.1", port=0)
         port = srv.server_address[1]

@@ -12,36 +12,32 @@ Phien ban nay duoc xay dung theo bo SRS 00-08 va co the chay truc tiep bang Node
 
 ## 2. Cai dat va chay
 
+Chay he thong Node.js + SQLite va giao dien EJS:
+
 ```powershell
-npm install
-npm run reset
-npm run seed:ops
+npm ci
 npm start
 ```
 
-Mo `http://localhost:3000`.
+Mo `http://localhost:3000`; kiem tra `/health`. Chi tren database demo moi,
+chay `npm run seed` va `npm run seed:ops` de co tai khoan va don mau.
+`npm run reset` xoa database local: khong chay tren database co du lieu can giu.
 
-`npm run reset` tao lai database UAT co ban trong `data/app.db`.
-`npm run seed:ops` them du lieu van hanh mau: don hang, chuyen, thue xe, kho, thanh toan va audit.
-Neu da co du lieu van hanh, script se bo qua de tranh ghi de.
+### React: demo va du lieu that
 
-Dev mode:
-
-```powershell
-npm run dev
-```
-
-### Chay giao dien van hanh va tro ly AI
-
-- React demo: `npm --prefix frontend install`, sau do `npm start`.
-- Express/EJS + SQLite: `npm run start:legacy`. Lenh nay luon mo EJS, ke ca da co `frontend/dist`.
-- AI Python: mo terminal thu hai va chay `npm run ai:py`. Chinh `AI_GATEWAY_URL`,
-  `AI_MODEL` va `AI_GATEWAY_KEY` (neu gateway yeu cau) trong `.env`. Khong commit `.env`.
-- WAA-02 can `trip_id` co that; WAA-03/04 can `order_id` co that. ID thieu/sai dinh dang
-  tra 400; ID khong tim thay tra 404. Khong dung trang thai cho san thay cho ban ghi that.
-- Kiem thu nhanh: `node --test tests/ai-runtime-config.test.js`. Kiem thu agent voi gateway
-  that: `node scripts/test-agent-az.js` tren co so du lieu demo da seed (khong dung DB that).
-  Script doc cau hinh gateway tu `.env` hoac bien moi truong.
+- **Demo React, du lieu mau:** `npm --prefix frontend ci`, sau do `npm run frontend:dev`.
+  `start.bat` cung mo che do demo. Chay o port khac neu Express dang dung 3000.
+- **React + SQLite:** `npm --prefix frontend ci`, `npm run frontend:build`, sau do
+  `npm start` va mo `/ops-ui`. Hien da noi dang nhap, danh sach va chi tiet don;
+  cac phan he con lai van dung EJS tai `/app`.
+- **Chi EJS:** `npm run start:legacy`. `npm run dev` theo doi thay doi backend.
+- **AI:** Mo terminal thu hai va chay `npm run ai:py`. Dat
+  `AI_GATEWAY_URL`, `AI_MODEL` va `AI_GATEWAY_KEY` (neu can) trong `.env` rieng.
+  Timeout Node 30 giay mac dinh bao gom xu ly Python va cac lan goi gateway;
+  neu tang `AI_TIMEOUT_MS`, can kiem tra lai `AI_PYTHON_TIMEOUT_MS`.
+  Khong commit khoa hay `.env`.
+- WAA-02/03/04 can chuyen/don co that. WAA-05 lay so thue qua han tu SQLite;
+  chi so thieu bang chung chua xac dinh duoc thong bao rieng, khong mac dinh bang 0.
 
 ## 3. Tai khoan UAT
 
@@ -100,18 +96,17 @@ nen phai chay `npm run seed:ops` truoc. Tren DB vua `npm run reset` (chua `seed:
 
 Ket qua da xac nhan trong ban giao nay:
 
-- `npm test`: 51/51 PASS (gom REG-01..REG-10 chong hoi quy cho cac loi da sua).
+- Dung `npm run test:check` (da cai frontend va co Python) de build, chay Node/Python,
+  kiem tra React/API, ADM-03, AI va sao luu/khoi phuc.
 - Smoke HTTP: 54/54 PASS.
 - Evidence HTTP: 15/15 PASS.
 - Public flow HTTP: 18/18 PASS.
 - Internal E2E UI: 34/34 PASS.
-- Probe HTTP (`scripts/qa-probe.js`): 28/29 PASS + 1 KNOWN-GAP (`ADM-03-CATALOG`, xem
-  `reports/qa-audit.md` muc 8.7), 0 FAIL, exit code 0.
+- Bao cao QA lich su nam trong `reports/`; khong coi la ket qua tu dong cho commit moi.
 - Browser visual check: public 390px va noi bo 1366x768.
 
-Known gap: `ADM-03` (quan ly danh muc dich vu) chua trien khai. Probe bao `KNOWN-GAP`
-chu khong bao `PASS` va khong lam exit code khac 0. Theo SRS-08 muc 7 (Must), du an
-**chua du dieu kien go-live** cho toi khi ADM-03 hoan thanh hoac co bien ban cat pham vi.
+ADM-03 da co route va giao dien EJS. `npm run test:ops` kiem tra quyen truy cap, them,
+sua, ngung dung don vi va ghi audit. Day khong phai ket luan san sang production.
 
 Ca 5 bo test HTTP deu di bang form that voi `_csrf` trong body; khong bo test nao dung header
 `x-test-bypass-csrf`. Bien `ALLOW_CSRF_TEST_BYPASS` mac dinh TAT o moi moi truong.
@@ -159,4 +154,4 @@ Bo SRS PDF nam trong thu muc goc, gom cac phan van tai, thue xe, kho, thanh toan
 
 ## 9. Ghi chu phat trien
 
-Khong co build step. Sua EJS/domain xong chi can restart server; Node watch co the dung cho dev. Khi thay schema hoac seed, reset database UAT truoc khi chay lai `seed:ops`.
+EJS khong can build; React `/ops-ui` can `npm run frontend:build`. Node watch dung cho backend. Migration chay khi khoi dong; chi reset database UAT khi can lam sach du lieu mau, khong reset de cai migration tren du lieu that.

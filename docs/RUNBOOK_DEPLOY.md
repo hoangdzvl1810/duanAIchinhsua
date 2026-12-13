@@ -32,7 +32,11 @@
    On startup (or via seed/init script), `initSchema(db)` applies pending migrations sequentially and runs `PRAGMA foreign_key_check`.
    - For UAT demo data: `npm run seed && npm run seed:ops`
    - For clean production bootstrap: start the app once so `schema_migrations` applies, then provision initial `ADM` account with `must_change_password = 1`. On first login at `/auth/login`, `/auth/change-password` is enforced before accessing `/app/*`.
-4. **Start & Verify `/health`**:
+4. **Start & Verify `/health`** (do not run the Vite demo in production):
+   To enable the optional React order screen at `/ops-ui`, build it before startup:
+   `npm --prefix frontend ci && npm run frontend:build`.
+   The root and `/app` still use Express/EJS; run `npm run start:legacy` to disable the optional React screen.
+   Run `npm run ai:py` as a separate local service if AI is needed.
    ```bash
    npm start
    # Or explicitly with Node env-file flag:
