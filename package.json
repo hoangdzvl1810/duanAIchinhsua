@@ -7,8 +7,8 @@
   "scripts": {
     "start": "npm --prefix frontend run dev",
     "dev": "npm --prefix frontend run dev",
-    "start:legacy": "node --experimental-sqlite src/server.js",
-    "dev:legacy": "node --experimental-sqlite --watch src/server.js",
+    "start:legacy": "node --experimental-sqlite src/server.js --legacy-ejs",
+    "dev:legacy": "node --experimental-sqlite --watch src/server.js --legacy-ejs",
     "ai:py": "python ai_service/server.py",
     "seed": "node --experimental-sqlite scripts/seed.js",
     "seed:ops": "node --experimental-sqlite scripts/seed-ops.js",

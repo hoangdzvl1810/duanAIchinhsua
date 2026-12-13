@@ -42,8 +42,10 @@ const frontendIndex = path.join(frontendDist, 'index.html');
 const db = dbmod.getDb();
 const legacyApp = createApp({ db });
 
+const forceLegacyUi = process.argv.includes('--legacy-ejs') || process.env.LEGACY_EJS_UI === '1';
+const serveReact = !forceLegacyUi && fs.existsSync(frontendIndex);
 let rootApp = legacyApp;
-if (fs.existsSync(frontendIndex) && process.env.LEGACY_EJS_UI !== '1') {
+if (serveReact) {
   const spaServer = express();
   spaServer.use(express.static(frontendDist, { index: false }));
   spaServer.get('/health', (req, res, next) => legacyApp(req, res, next));
@@ -56,7 +58,7 @@ if (fs.existsSync(frontendIndex) && process.env.LEGACY_EJS_UI !== '1') {
 }
 
 const server = rootApp.listen(PORT, () => {
-  console.log(`Logistics Ops (React UI) đang chạy tại http://localhost:${PORT}`);
+  console.log(`Logistics Ops (${serveReact ? 'React' : 'EJS'} UI) đang chạy tại http://localhost:${PORT}`);
 });
 
 let shuttingDown = false;

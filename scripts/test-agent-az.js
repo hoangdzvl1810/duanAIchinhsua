@@ -1,8 +1,8 @@
 'use strict';
 /**
- * E2E A-Z Test Suite for Stage 2 Agents (WAA-01 .. WAA-05) via 9router.
+ * E2E A-Z Test Suite for Stage 2 Agents (WAA-01 .. WAA-05) via a configured OpenAI-compatible gateway.
  * Tests:
- * - Real 9router API (http://localhost:20128/v1, model: luck)
+ * - Real AI gateway (AI_GATEWAY_URL, AI_GATEWAY_KEY, AI_MODEL)
  * - Real Python ai_service (http://127.0.0.1:8000)
  * - Real Node.js Express server (http://127.0.0.1:3000)
  * - Common Agent Contract, pending_action (approve/reject/expire/RBAC/idempotency),
@@ -12,9 +12,15 @@
 const { spawn } = require('node:child_process');
 const path = require('node:path');
 const assert = require('node:assert');
+const { existsSync } = require('node:fs');
 
-const BASE_NODE = 'http://127.0.0.1:3000';
-const BASE_PY = 'http://127.0.0.1:8000';
+const envPath = path.join(__dirname, '..', '.env');
+if (existsSync(envPath)) process.loadEnvFile(envPath);
+
+const nodePort = process.env.AI_E2E_NODE_PORT || '3000';
+const pythonPort = process.env.AI_PYTHON_PORT || '8000';
+const BASE_NODE = `http://127.0.0.1:${nodePort}`;
+const BASE_PY = `http://127.0.0.1:${pythonPort}`;
 
 class Jar {
   constructor() { this.cookies = new Map(); }
@@ -84,6 +90,9 @@ async function waitForUrl(url, timeoutMs = 10000) {
 }
 
 async function main() {
+  if (!process.env.AI_GATEWAY_URL?.trim()) {
+    throw new Error('Cấu hình AI_GATEWAY_URL (và AI_MODEL, AI_GATEWAY_KEY nếu cần) trong .env hoặc môi trường trước khi chạy kiểm thử AI.');
+  }
   const results = [];
   function pass(id, desc, detail = '') {
     results.push({ id, status: 'PASS', desc, detail });
@@ -91,18 +100,17 @@ async function main() {
   }
 
   console.log('======================================================================');
-  console.log('KIEM THU A-Z AGENT STAGE 2 (WAA-01..05) QUA 9ROUTER');
+  console.log('KIEM THU A-Z AGENT STAGE 2 (WAA-01..05) QUA AI GATEWAY');
   console.log('======================================================================');
 
-  // 1. Start Python ai_service with 9router
+  // 1. Start Python ai_service with the configured gateway
   const pyProc = spawn('python', ['ai_service/server.py'], {
     cwd: path.join(__dirname, '..'),
     env: {
       ...process.env,
-      AI_GATEWAY_URL: 'http://localhost:20128/v1',
-      AI_GATEWAY_KEY: 'sk-a0698c701af42d33-lc63an-8504bfe7',
-      AI_MODEL: 'cx/gpt-5.6-luna',
-      AI_TIMEOUT_MS: '25000',
+      AI_TIMEOUT_MS: process.env.AI_TIMEOUT_MS || '25000',
+      AI_PYTHON_HOST: '127.0.0.1',
+      AI_PYTHON_PORT: pythonPort,
       AI_PY_QUIET: '1',
     },
     stdio: ['ignore', 'ignore', 'inherit'],
@@ -113,8 +121,9 @@ async function main() {
     cwd: path.join(__dirname, '..'),
     env: {
       ...process.env,
-      PORT: '3000',
-      AI_PYTHON_URL: 'http://127.0.0.1:8000',
+      PORT: nodePort,
+      LEGACY_EJS_UI: '1',
+      AI_PYTHON_URL: BASE_PY,
       AI_PYTHON_TIMEOUT_MS: '60000',
       LOG_REQUESTS: '0',
     },
@@ -127,14 +136,14 @@ async function main() {
 
     // Check Common Tool Contracts on /health
     const healthRes = await (await fetch(`${BASE_PY}/health`)).json();
-    assert.strictEqual(healthRes.llm_configured, true, '9router must be configured');
+    assert.strictEqual(healthRes.llm_configured, true, 'AI gateway must be configured');
     assert(Array.isArray(healthRes.common_tool_contracts) && healthRes.common_tool_contracts.length >= 4);
     for (const tc of healthRes.common_tool_contracts) {
       for (const k of ['name', 'purpose', 'schema', 'permissions', 'impact', 'idempotency_key', 'expected_errors', 'timeout_ms']) {
         assert(tc[k] !== undefined, `Tool ${tc.name} missing ${k}`);
       }
     }
-    pass('CONTRACT-01', 'Common Tool Contracts & 9router config', `model=${healthRes.llm_model}, tools=${healthRes.common_tool_contracts.length}`);
+    pass('CONTRACT-01', 'Common Tool Contracts & AI gateway config', `model=${healthRes.llm_model}, tools=${healthRes.common_tool_contracts.length}`);
 
     const sal = await loginAs('sal', 'Sal@12345');
     const dsp = await loginAs('dsp', 'Dsp@12345');
@@ -161,10 +170,10 @@ async function main() {
     assert.strictEqual(w2.status, 200, `WAA-02 status ${w2.status}: ${w2.text}`);
     assert.strictEqual(w2.json.data.agent_code, 'WAA-02');
     assert.strictEqual(w2.json.data.escalate_to, 'MGR');
-    assert.strictEqual(w2.json.data.provider_mode, 'llm', 'WAA-02 must use real 9router LLM');
+    assert.strictEqual(w2.json.data.provider_mode, 'llm', 'WAA-02 must use the configured LLM');
     assert(w2.json.pending_action && w2.json.pending_action.status === 'PENDING');
     const pa2Id = w2.json.pending_action.id;
-    pass('WAA-02-AZ', 'DSP chay WAA-02 qua 9router (escalate MGR + pending_action)', `provider=${w2.json.data.provider_mode}, pa=${pa2Id}`);
+    pass('WAA-02-AZ', 'DSP chay WAA-02 qua AI gateway (escalate MGR + pending_action)', `provider=${w2.json.data.provider_mode}, pa=${pa2Id}`);
 
     // Idempotency check
     const w2Dup = await postJson(dsp, '/app/api/ai/waa/02', {
@@ -199,7 +208,7 @@ async function main() {
     });
     assert.strictEqual(w3.status, 200);
     assert.strictEqual(w3.json.data.requires_mgr_review, true);
-    assert.strictEqual(w3.json.data.provider_mode, 'llm', 'WAA-03 must use real 9router LLM');
+    assert.strictEqual(w3.json.data.provider_mode, 'llm', 'WAA-03 must use the configured LLM');
     const pa3Id = w3.json.pending_action.id;
     const mgrReject = await postJson(mgr, `/app/api/ai/pending-actions/${pa3Id}/decide`, {
       decision: 'REJECTED',
@@ -207,7 +216,7 @@ async function main() {
     });
     assert.strictEqual(mgrReject.status, 200);
     assert.strictEqual(mgrReject.json.data.status, 'REJECTED');
-    pass('WAA-03-AZ', 'SAL chay WAA-03 qua 9router + MGR tu choi pending_action', `provider=${w3.json.data.provider_mode}, pa=${pa3Id} -> REJECTED`);
+    pass('WAA-03-AZ', 'SAL chay WAA-03 qua AI gateway + MGR tu choi pending_action', `provider=${w3.json.data.provider_mode}, pa=${pa3Id} -> REJECTED`);
 
     // WAA-04 (SAL -> Expired pending_action)
     const w4 = await postJson(sal, '/app/api/ai/waa/04', {
@@ -217,7 +226,7 @@ async function main() {
     });
     assert.strictEqual(w4.status, 200);
     assert.strictEqual(w4.json.data.decision_class, 'BLOCKED');
-    assert.strictEqual(w4.json.data.provider_mode, 'llm', 'WAA-04 must use real 9router LLM');
+    assert.strictEqual(w4.json.data.provider_mode, 'llm', 'WAA-04 must use the configured LLM');
     const pa4Id = w4.json.pending_action.id;
     const expApprove = await postJson(mgr, `/app/api/ai/pending-actions/${pa4Id}/decide`, {
       decision: 'APPROVED',
@@ -233,8 +242,8 @@ async function main() {
     });
     assert.strictEqual(w5.status, 200);
     assert.strictEqual(w5.json.data.agent_code, 'WAA-05');
-    assert.strictEqual(w5.json.data.provider_mode, 'llm', 'WAA-05 must use real 9router LLM');
-    pass('WAA-05-AZ', 'FIN chay WAA-05 doi soat cuoi ngay qua 9router', `exceptions=${w5.json.data.total_exceptions}`);
+    assert.strictEqual(w5.json.data.provider_mode, 'llm', 'WAA-05 must use the configured LLM');
+    pass('WAA-05-AZ', 'FIN chay WAA-05 doi soat cuoi ngay qua AI gateway', `exceptions=${w5.json.data.total_exceptions}`);
 
     // Kill Switch & Manual Fallback
     const ksOn = await postJson(mgr, '/app/api/ai/kill-switch', {

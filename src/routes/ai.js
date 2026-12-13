@@ -240,17 +240,34 @@ module.exports = function aiRoutes(db) {
     }
   }
 
+  function requireRecord(res, value, load, label) {
+    const id = typeof value === 'number' || /^\d+$/.test(typeof value === 'string' ? value.trim() : '')
+      ? Number(value) : NaN;
+    if (!Number.isSafeInteger(id) || id < 1) {
+      res.status(400).json({ ok: false, error: `Vui lòng chọn ${label} hợp lệ.` });
+      return null;
+    }
+    const record = load(id);
+    if (!record) {
+      res.status(404).json({ ok: false, error: `Không tìm thấy ${label}.` });
+      return null;
+    }
+    return record;
+  }
+
   router.post('/api/ai/waa/02', requirePermission('trip.read'), async (req, res, next) => {
     try {
-      const tripId = Number(req.body.trip_id) || 0;
-      const trip = tripId ? db.prepare('SELECT t.*, o.code AS order_code FROM transport_trips t JOIN service_orders o ON o.id = t.order_id WHERE t.id = ?').get(tripId) : null;
+      const trip = requireRecord(res, req.body.trip_id, (id) => db.prepare(
+        'SELECT t.id, t.status, o.code AS order_code FROM transport_trips t JOIN service_orders o ON o.id = t.order_id WHERE t.id = ?'
+      ).get(id), 'chuyến vận tải');
+      if (!trip) return;
       const result = await callPythonWaa('/v1/waa/02', {
         incident_text: String(req.body.incident_text || ''),
-        trip_context: { trip_code: trip ? trip.order_code : 'TRIP-MANUAL', status: trip ? trip.status : 'IN_TRANSIT' },
+        trip_context: { trip_code: trip.order_code, status: trip.status },
         user_roles: req.user.roles,
         idempotency_key: req.body.idempotency_key || null,
         expires_in_minutes: req.body.expires_in_minutes,
-      }, db, 'WAA-02', req.user, 'transport_trip', tripId || null);
+      }, db, 'WAA-02', req.user, 'transport_trip', trip.id);
       if (result.killed) return res.status(503).json({ ok: false, fallback_manual: true, error: result.error });
       res.json({ ok: true, ...result });
     } catch (err) { next(err); }
@@ -258,15 +275,16 @@ module.exports = function aiRoutes(db) {
 
   router.post('/api/ai/waa/03', requirePermission('request.read'), async (req, res, next) => {
     try {
-      const orderId = Number(req.body.order_id) || 0;
-      const order = orderId ? db.prepare('SELECT * FROM service_orders WHERE id = ?').get(orderId) : null;
+      const order = requireRecord(res, req.body.order_id, (id) =>
+        db.prepare('SELECT id, code, status FROM service_orders WHERE id = ?').get(id), 'đơn hàng');
+      if (!order) return;
       const result = await callPythonWaa('/v1/waa/03', {
         complaint_text: String(req.body.complaint_text || ''),
-        order_context: { order_code: order ? order.code : 'DH-MANUAL' },
+        order_context: { order_code: order.code },
         user_roles: req.user.roles,
         idempotency_key: req.body.idempotency_key || null,
         expires_in_minutes: req.body.expires_in_minutes,
-      }, db, 'WAA-03', req.user, 'service_order', orderId || null);
+      }, db, 'WAA-03', req.user, 'service_order', order.id);
       if (result.killed) return res.status(503).json({ ok: false, fallback_manual: true, error: result.error });
       res.json({ ok: true, ...result });
     } catch (err) { next(err); }
@@ -274,22 +292,23 @@ module.exports = function aiRoutes(db) {
 
   router.post('/api/ai/waa/04', requirePermission('order.read'), async (req, res, next) => {
     try {
-      const orderId = Number(req.body.order_id) || 0;
-      const order = orderId ? db.prepare('SELECT * FROM service_orders WHERE id = ?').get(orderId) : null;
-      const collected = orderId
-        ? db.prepare("SELECT COALESCE(SUM(amount),0) AS s FROM payments WHERE order_id = ? AND status = 'POSTED'").get(orderId).s
-        : 0;
+      const order = requireRecord(res, req.body.order_id, (id) =>
+        db.prepare('SELECT id, code, status FROM service_orders WHERE id = ?').get(id), 'đơn hàng');
+      if (!order) return;
+      const collected = db.prepare(
+        "SELECT COALESCE(SUM(amount),0) AS s FROM payments WHERE order_id = ? AND status = 'POSTED'"
+      ).get(order.id).s;
       const result = await callPythonWaa('/v1/waa/04', {
         change_request: String(req.body.change_request || ''),
         order_snapshot: {
-          order_code: order ? order.code : 'DH-MANUAL',
-          status: order ? order.status : 'CONFIRMED',
+          order_code: order.code,
+          status: order.status,
           total_collected: collected,
         },
         user_roles: req.user.roles,
         idempotency_key: req.body.idempotency_key || null,
         expires_in_minutes: req.body.expires_in_minutes,
-      }, db, 'WAA-04', req.user, 'service_order', orderId || null);
+      }, db, 'WAA-04', req.user, 'service_order', order.id);
       if (result.killed) return res.status(503).json({ ok: false, fallback_manual: true, error: result.error });
       res.json({ ok: true, ...result });
     } catch (err) { next(err); }

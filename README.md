@@ -31,6 +31,18 @@ Dev mode:
 npm run dev
 ```
 
+### Chay giao dien van hanh va tro ly AI
+
+- React demo: `npm --prefix frontend install`, sau do `npm start`.
+- Express/EJS + SQLite: `npm run start:legacy`. Lenh nay luon mo EJS, ke ca da co `frontend/dist`.
+- AI Python: mo terminal thu hai va chay `npm run ai:py`. Chinh `AI_GATEWAY_URL`,
+  `AI_MODEL` va `AI_GATEWAY_KEY` (neu gateway yeu cau) trong `.env`. Khong commit `.env`.
+- WAA-02 can `trip_id` co that; WAA-03/04 can `order_id` co that. ID thieu/sai dinh dang
+  tra 400; ID khong tim thay tra 404. Khong dung trang thai cho san thay cho ban ghi that.
+- Kiem thu nhanh: `node --test tests/ai-runtime-config.test.js`. Kiem thu agent voi gateway
+  that: `node scripts/test-agent-az.js` tren co so du lieu demo da seed (khong dung DB that).
+  Script doc cau hinh gateway tu `.env` hoac bien moi truong.
+
 ## 3. Tai khoan UAT
 
 | Username | Mat khau | Vai tro |
